@@ -35,9 +35,10 @@
             max-width: 1280px;
             max-height: 720px;
             aspect-ratio: 16 / 9;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
             overflow: hidden;
             background: #111;
+            border-radius: 12px;
         }
 
         /* メインキャンバス */
@@ -58,10 +59,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: rgba(10, 14, 26, 0.78);
-            backdrop-filter: blur(4px);
+            background: rgba(10, 14, 26, 0.86);
+            backdrop-filter: blur(6px);
             z-index: 20;
-            transition: opacity 0.3s ease;
+            padding: 16px;
+            overflow-y: auto;
         }
 
         .hidden {
@@ -70,36 +72,159 @@
 
         /* タイトル画面 */
         .title-logo {
-            font-size: clamp(2.5rem, 6vw, 4.8rem);
+            font-size: clamp(2.2rem, 5.5vw, 4.2rem);
             font-weight: 900;
             letter-spacing: 0.08em;
             background: linear-gradient(135deg, #00d2ff, #ffffff, #ff4b2b);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 8px 30px rgba(0, 210, 255, 0.3);
-            margin-bottom: 0.2em;
+            margin-bottom: 0.1em;
             text-align: center;
         }
 
         .title-sub {
-            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            font-size: clamp(0.85rem, 1.8vw, 1.1rem);
             color: #94a3b8;
             letter-spacing: 0.2em;
-            margin-bottom: 2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        /* キャラクター選択グリッド */
+        .char-select-label {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.7rem;
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 1.4rem;
+        }
+
+        .char-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .char-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .char-card.selected {
+            border-width: 3px;
+            transform: translateY(-4px) scale(1.03);
+            background: rgba(30, 41, 59, 0.98);
+        }
+
+        .char-card.selected::after {
+            content: '1P';
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 0.68rem;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: #fff;
+            color: #0f172a;
+        }
+
+        .char-avatar {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.4);
+        }
+
+        .char-card-name {
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin-bottom: 2px;
+        }
+
+        .char-card-type {
+            font-size: 0.72rem;
+            font-weight: 700;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .char-card-desc {
+            font-size: 0.7rem;
+            color: #cbd5e1;
+            line-height: 1.35;
+            min-height: 2.7em;
+        }
+
+        /* ステータスバー */
+        .stat-bars {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.65rem;
+            color: #94a3b8;
+        }
+
+        .stat-label {
+            width: 34px;
+            flex-shrink: 0;
+        }
+
+        .stat-track {
+            flex: 1;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
         }
 
         /* ボタンスタイル */
         .btn-group {
             display: flex;
-            gap: 1.5rem;
+            gap: 1rem;
             flex-wrap: wrap;
             justify-content: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.2rem;
         }
 
         .btn {
-            padding: 1rem 2.2rem;
-            font-size: 1.2rem;
+            padding: 0.9rem 2.2rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: #fff;
             border: 2px solid rgba(255, 255, 255, 0.25);
@@ -107,16 +232,10 @@
             cursor: pointer;
             transition: all 0.15s ease;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-            position: relative;
-            overflow: hidden;
         }
 
         .btn-primary {
             background: linear-gradient(135deg, #0072ff, #00c6ff);
-        }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, #ff416c, #ff4b2b);
         }
 
         .btn-dark {
@@ -124,7 +243,7 @@
         }
 
         .btn:hover {
-            transform: translateY(-3px) scale(1.03);
+            transform: translateY(-2px) scale(1.03);
             box-shadow: 0 10px 25px rgba(0, 198, 255, 0.4);
             border-color: #fff;
         }
@@ -135,42 +254,27 @@
 
         /* 操作ガイド（タイトル画面内） */
         .controls-guide {
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 12px;
-            padding: 1.2rem 2rem;
-            max-width: 520px;
-            width: 90%;
-            font-size: 0.95rem;
+            padding: 0.8rem 1.4rem;
+            max-width: 680px;
+            width: 100%;
+            font-size: 0.86rem;
             line-height: 1.7;
             text-align: center;
         }
-
-        .guide-col h3 {
-            font-size: 1.05rem;
-            margin-bottom: 0.4rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-
-        .p1-text { color: #38bdf8; }
-        .p2-text { color: #fb7185; }
 
         .key {
             display: inline-block;
             background: #334155;
             border: 1px solid #64748b;
             border-radius: 4px;
-            padding: 0 5px;
+            padding: 0 6px;
             font-family: monospace;
             font-weight: bold;
             color: #fff;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
         }
 
         /* 試合中HUD（画面上部ボタン） */
@@ -184,12 +288,12 @@
         }
 
         .icon-btn {
-            background: rgba(15, 23, 42, 0.75);
+            background: rgba(15, 23, 42, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.3);
             color: #fff;
             border-radius: 8px;
             padding: 6px 12px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: bold;
             cursor: pointer;
             backdrop-filter: blur(4px);
@@ -197,7 +301,29 @@
         }
 
         .icon-btn:hover {
-            background: rgba(51, 65, 85, 0.9);
+            background: rgba(51, 65, 85, 0.95);
+        }
+
+        /* 試合中の簡易キーガイド（左上） */
+        #mini-guide {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 0.72rem;
+            color: #e2e8f0;
+            pointer-events: none;
+            z-index: 15;
+            line-height: 1.5;
+            backdrop-filter: blur(4px);
+        }
+
+        .guide-accent {
+            color: #38bdf8;
+            font-weight: 800;
         }
 
         /* 試合中HUD（画面下部：ダメージ％＆ストック） */
@@ -214,40 +340,36 @@
         }
 
         .player-card {
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.78));
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.8));
             border: 2px solid rgba(255, 255, 255, 0.25);
             border-radius: 16px;
-            padding: 8px 22px;
-            min-width: 230px;
+            padding: 8px 20px;
+            min-width: 240px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 14px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(4px);
-            transition: transform 0.1s ease;
+            transition: transform 0.08s ease;
         }
-
-        .card-p1 { border-left: 6px solid #00d2ff; }
-        .card-p2 { border-left: 6px solid #ff4b2b; }
 
         .card-info {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
         }
 
         .char-tag {
             font-size: 0.72rem;
-            font-weight: bold;
+            font-weight: 900;
             letter-spacing: 0.1em;
-            opacity: 0.85;
         }
 
         .char-name {
             font-size: 1.1rem;
             font-weight: 900;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
         }
 
         .stocks {
@@ -261,49 +383,30 @@
             height: 14px;
             border-radius: 50%;
             border: 2px solid #fff;
-            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
         }
 
-        .stock-p1 { background: #00d2ff; }
-        .stock-p2 { background: #ff4b2b; }
-
         .damage-display {
-            font-size: 2.8rem;
+            font-size: 2.7rem;
             font-weight: 900;
             font-style: italic;
             line-height: 1;
             text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.8);
-            min-width: 110px;
+            min-width: 105px;
             text-align: right;
             font-variant-numeric: tabular-nums;
         }
 
         .damage-unit {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             margin-left: 2px;
-        }
-
-        /* 試合中の簡易キーガイド（左上） */
-        #mini-guide {
-            position: absolute;
-            top: 12px;
-            left: 14px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 0.72rem;
-            color: #cbd5e1;
-            pointer-events: none;
-            z-index: 15;
-            line-height: 1.4;
         }
 
         /* リザルト画面 */
         .winner-text {
             font-size: clamp(2.2rem, 5vw, 4rem);
             font-weight: 900;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.4rem;
             text-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
         }
 
@@ -329,23 +432,31 @@
             letter-spacing: 0.08em;
         }
 
-        @media (max-width: 700px) {
-            .controls-guide {
-                grid-template-columns: 1fr;
-                font-size: 0.8rem;
-                padding: 0.8rem 1rem;
+        @media (max-width: 820px) {
+            .char-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .char-card {
+                padding: 8px 6px;
+            }
+            .char-avatar {
+                width: 38px;
+                height: 38px;
+                font-size: 1.2rem;
             }
             .player-card {
-                min-width: 150px;
+                min-width: 155px;
                 padding: 6px 12px;
                 gap: 8px;
             }
             .damage-display {
-                font-size: 1.9rem;
-                min-width: 75px;
+                font-size: 1.8rem;
+                min-width: 72px;
             }
             #mini-guide {
-                display: none;
+                font-size: 0.62rem;
+                padding: 4px 8px;
             }
         }
     </style>
@@ -358,14 +469,14 @@
 
     <!-- 左上の簡易キーガイド -->
     <div id="mini-guide" class="hidden">
-        <div><span class="p1-text">←→</span> 移動 / <span class="p1-text">↓</span> 急降下・すり抜け</div>
-        <div><span class="p1-text">W</span> ジャンプ / <span class="p1-text">D</span> 攻撃 / <span class="p1-text">A</span> シールド / <span class="p1-text">S</span> 必殺技</div>
+        <div><span class="guide-accent">← →</span> 移動・向き / <span class="guide-accent">↓</span> すり抜け・急降下</div>
+        <div><span class="guide-accent">W</span> ジャンプ / <span class="guide-accent">D</span> 攻撃 / <span class="guide-accent">S</span> 必殺技 / <span class="guide-accent">A</span> シールド</div>
     </div>
 
     <!-- 右上のコントロールボタン -->
     <div id="top-hud">
         <button id="mute-btn" class="icon-btn" title="サウンド切替">🔊 ON</button>
-        <button id="pause-to-title-btn" class="icon-btn hidden">タイトルへ</button>
+        <button id="pause-to-title-btn" class="icon-btn hidden">キャラ選択へ</button>
     </div>
 
     <!-- 中央のバナー（READY / GO / GAME!） -->
@@ -373,40 +484,47 @@
 
     <!-- 画面下部のダメージ＆ストックHUD -->
     <div id="bottom-hud" class="hidden">
-        <div id="card-p1" class="player-card card-p1">
+        <div id="card-p1" class="player-card">
             <div class="card-info">
-                <span class="char-tag p1-text">1P</span>
-                <span class="char-name">ブレイズ</span>
+                <span class="char-tag" id="tag-p1">1P</span>
+                <span class="char-name" id="name-p1">ストライカー</span>
                 <div class="stocks" id="stocks-p1"></div>
             </div>
             <div class="damage-display" id="dmg-p1">0<span class="damage-unit">%</span></div>
         </div>
 
-        <div id="card-p2" class="player-card card-p2">
+        <div id="card-p2" class="player-card">
             <div class="card-info">
-                <span class="char-tag p2-text" id="tag-p2">CPU</span>
-                <span class="char-name">ノヴァ</span>
+                <span class="char-tag" id="tag-p2">CPU</span>
+                <span class="char-name" id="name-p2">ニンジャ</span>
                 <div class="stocks" id="stocks-p2"></div>
             </div>
             <div class="damage-display" id="dmg-p2">0<span class="damage-unit">%</span></div>
         </div>
     </div>
 
-    <!-- タイトル画面オーバーレイ -->
+    <!-- タイトル画面＆キャラクター選択オーバーレイ -->
     <div id="title-screen" class="overlay">
         <div class="title-logo">STAR BRAWL</div>
         <div class="title-sub">1P vs CPU - 大乱闘バトル</div>
+
+        <div class="char-select-label">▼ キャラクターをクリックして選択（CPUはランダム）</div>
+        <div class="char-grid" id="char-grid"></div>
 
         <div class="btn-group">
             <button id="btn-start-battle" class="btn btn-primary">START BATTLE</button>
         </div>
 
         <div class="controls-guide">
-            <div class="guide-col">
-                <h3 class="p1-text">● 1P 操作方法（ブレイズ）</h3>
-                <div>移動（向き変更）: <span class="key">←</span> <span class="key">→</span> ／ 急降下・すり抜け: <span class="key">↓</span></div>
-                <div>ジャンプ（2段可）: <span class="key">W</span> ／ シールド: <span class="key">A</span></div>
-                <div>通常攻撃: <span class="key">D</span> ／ 必殺技（弾）: <span class="key">S</span></div>
+            <div>
+                移動・向き変更: <span class="key">←</span> <span class="key">→</span> ／
+                すり抜け・急降下: <span class="key">↓</span> ／
+                ジャンプ(2段可): <span class="key">W</span>
+            </div>
+            <div>
+                通常攻撃: <span class="key">D</span> ／
+                必殺技: <span class="key">S</span> ／
+                シールド: <span class="key">A</span>（押しっぱなし）
             </div>
         </div>
     </div>
@@ -414,10 +532,10 @@
     <!-- リザルト画面オーバーレイ -->
     <div id="result-screen" class="overlay hidden">
         <div id="winner-text" class="winner-text">1P 勝利！</div>
-        <div id="result-sub" class="result-sub">ブレイズの完全勝利！</div>
+        <div id="result-sub" class="result-sub">ストライカーの勝利！</div>
         <div class="btn-group">
             <button id="btn-rematch" class="btn btn-primary">リマッチ</button>
-            <button id="btn-title" class="btn btn-dark">タイトルに戻る</button>
+            <button id="btn-title" class="btn btn-dark">キャラ選択に戻る</button>
         </div>
     </div>
 </div>
@@ -427,7 +545,106 @@
     'use strict';
 
     // =========================================================================
-    // 1. サウンドシステム (Web Audio API)
+    // 1. キャラクターデータ定義（4キャラ）
+    // =========================================================================
+    const CHARACTERS = [
+        {
+            id: 'striker',
+            name: 'ストライカー',
+            type: 'バランス型',
+            emoji: '🔥',
+            color: '#ef4444',
+            accentColor: '#fca5a5',
+            desc: '標準的な性能で使いやすい。必殺技はまっすぐ飛ぶエネルギー弾。',
+            // 物理・戦闘ステータス
+            maxSpeed: 6.8,
+            accelGround: 1.15,
+            accelAir: 0.72,
+            jumpPower: 14.2,
+            doubleJumpPower: 13.2,
+            weight: 1.0,       // 大きいほどふっとびにくい
+            attackMult: 1.0,
+            kbMult: 1.0,
+            width: 42,
+            height: 62,
+            specialType: 'energy',
+            specialCooldown: 38,
+            // UI表示用(1-5)
+            stats: { speed: 3, power: 3, weight: 3 }
+        },
+        {
+            id: 'ninja',
+            name: 'ニンジャ',
+            type: 'スピード型',
+            emoji: '🍃',
+            color: '#22c55e',
+            accentColor: '#86efac',
+            desc: '移動とジャンプが速いが軽い。必殺技は高速の手裏剣。',
+            maxSpeed: 8.6,
+            accelGround: 1.45,
+            accelAir: 0.92,
+            jumpPower: 15.8,
+            doubleJumpPower: 14.6,
+            weight: 0.78,      // 軽いのでふっとびやすい
+            attackMult: 0.88,
+            kbMult: 0.88,
+            width: 38,
+            height: 58,
+            specialType: 'shuriken',
+            specialCooldown: 24,
+            stats: { speed: 5, power: 2, weight: 2 }
+        },
+        {
+            id: 'heavy',
+            name: 'ヘビー',
+            type: 'パワー型',
+            emoji: '⚡',
+            color: '#f97316',
+            accentColor: '#fdba74',
+            desc: '重くて動きは遅めだが超火力。必殺技は大きな衝撃波。',
+            maxSpeed: 5.3,
+            accelGround: 0.85,
+            accelAir: 0.55,
+            jumpPower: 12.8,
+            doubleJumpPower: 12.0,
+            weight: 1.38,      // 重いのでふっとびにくい
+            attackMult: 1.35,
+            kbMult: 1.35,
+            width: 52,
+            height: 68,
+            specialType: 'shockwave',
+            specialCooldown: 52,
+            stats: { speed: 2, power: 5, weight: 5 }
+        },
+        {
+            id: 'wizard',
+            name: 'ウィザード',
+            type: '魔法使い',
+            emoji: '🔮',
+            color: '#a855f7',
+            accentColor: '#e9d5ff',
+            desc: '遠距離が得意。必殺技は相手を追尾する大きな魔法球。',
+            maxSpeed: 6.2,
+            accelGround: 1.0,
+            accelAir: 0.78,
+            jumpPower: 13.8,
+            doubleJumpPower: 13.4,
+            weight: 0.9,
+            attackMult: 0.95,
+            kbMult: 0.98,
+            width: 42,
+            height: 64,
+            specialType: 'orb',
+            specialCooldown: 48,
+            stats: { speed: 3, power: 4, weight: 2 }
+        }
+    ];
+
+    let selectedCharId = CHARACTERS[0].id;
+    let lastCpuCharId = CHARACTERS[1].id;
+
+    // =========================================================================
+    // 2. サウンドシステム (Web Audio API)
     // =========================================================================
     class SoundManager {
         constructor() {
@@ -458,11 +675,9 @@
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = 'sine';
-            const startFreq = isDouble ? 320 : 210;
-            const endFreq = isDouble ? 620 : 420;
-            osc.frequency.setValueAtTime(startFreq, now);
-            osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.12);
-            gain.gain.setValueAtTime(0.15, now);
+            osc.frequency.setValueAtTime(isDouble ? 320 : 210, now);
+            osc.frequency.exponentialRampToValueAtTime(isDouble ? 620 : 420, now + 0.12);
+            gain.gain.setValueAtTime(0.14, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
@@ -473,21 +688,18 @@
         playHit(damage = 10) {
             if (this.muted || !this.ctx) return;
             const now = this.ctx.currentTime;
-            // 低音のインパクト
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = 'sawtooth';
-            const freq = Math.max(80, 180 - damage * 1.2);
-            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.setValueAtTime(Math.max(70, 180 - damage * 1.2), now);
             osc.frequency.exponentialRampToValueAtTime(35, now + 0.16);
-            gain.gain.setValueAtTime(Math.min(0.35, 0.18 + damage * 0.005), now);
+            gain.gain.setValueAtTime(Math.min(0.32, 0.18 + damage * 0.005), now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
             osc.start(now);
             osc.stop(now + 0.18);
 
-            // ホワイトノイズ（打撃感）
             const bufferSize = this.ctx.sampleRate * 0.08;
             const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -497,7 +709,7 @@
             const noise = this.ctx.createBufferSource();
             noise.buffer = buffer;
             const noiseGain = this.ctx.createGain();
-            noiseGain.gain.setValueAtTime(0.22, now);
+            noiseGain.gain.setValueAtTime(0.2, now);
             noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
             noise.connect(noiseGain);
             noiseGain.connect(this.ctx.destination);
@@ -512,7 +724,7 @@
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(680, now);
             osc.frequency.exponentialRampToValueAtTime(420, now + 0.09);
-            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.setValueAtTime(0.16, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
@@ -520,26 +732,39 @@
             osc.stop(now + 0.11);
         }
 
-        playSpecial() {
+        playSpecial(type = 'energy') {
             if (this.muted || !this.ctx) return;
             const now = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+            if (type === 'shuriken') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(920, now);
+                osc.frequency.exponentialRampToValueAtTime(480, now + 0.1);
+            } else if (type === 'shockwave') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(55, now + 0.25);
+            } else if (type === 'orb') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.22);
+            } else {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+            }
             gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.19);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
             osc.start(now);
-            osc.stop(now + 0.2);
+            osc.stop(now + 0.25);
         }
 
         playBurst() {
             if (this.muted || !this.ctx) return;
             const now = this.ctx.currentTime;
-            // 大きな爆発音
             const bufferSize = this.ctx.sampleRate * 0.6;
             const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -555,7 +780,7 @@
             filter.frequency.exponentialRampToValueAtTime(120, now + 0.55);
 
             const gain = this.ctx.createGain();
-            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.setValueAtTime(0.42, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
 
             noise.connect(filter);
@@ -568,7 +793,7 @@
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(180, now);
             osc.frequency.exponentialRampToValueAtTime(28, now + 0.5);
-            oscGain.gain.setValueAtTime(0.3, now);
+            oscGain.gain.setValueAtTime(0.28, now);
             oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
             osc.connect(oscGain);
             oscGain.connect(this.ctx.destination);
@@ -595,7 +820,7 @@
         playVictory() {
             if (this.muted || !this.ctx) return;
             const now = this.ctx.currentTime;
-            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            const notes = [523.25, 659.25, 783.99, 1046.50];
             notes.forEach((freq, i) => {
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
@@ -618,7 +843,7 @@
             const gain = this.ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.setValueAtTime(0.14, now);
             gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
@@ -630,12 +855,11 @@
     const sound = new SoundManager();
 
     // =========================================================================
-    // 2. 定数・ゲームワールド設定 (論理座標 1280x720)
+    // 3. ワールド定数・ステージ設定
     // =========================================================================
     const WORLD_W = 1280;
     const WORLD_H = 720;
 
-    // バーストライン（ステージ外）
     const BLAST_ZONE = {
         left: -170,
         right: WORLD_W + 170,
@@ -646,20 +870,15 @@
     const GRAVITY = 0.68;
     const FAST_FALL_SPEED = 15;
 
-    // 戦場風ステージ構成
     const PLATFORMS = [
-        // メイン足場（すり抜け不可）
         { x: 240, y: 500, w: 800, h: 38, passThrough: false, isMain: true },
-        // 左の中段足場
         { x: 290, y: 365, w: 200, h: 14, passThrough: true, isMain: false },
-        // 右の中段足場
         { x: 790, y: 365, w: 200, h: 14, passThrough: true, isMain: false },
-        // 中央の上段足場
         { x: 540, y: 245, w: 200, h: 14, passThrough: true, isMain: false }
     ];
 
     // =========================================================================
-    // 3. DOM要素・キャンバスセットアップ
+    // 4. DOM要素・キャンバス初期化
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -668,9 +887,9 @@
 
     const titleScreen = document.getElementById('title-screen');
     const resultScreen = document.getElementById('result-screen');
+    const charGrid = document.getElementById('char-grid');
     const bottomHud = document.getElementById('bottom-hud');
     const miniGuide = document.getElementById('mini-guide');
-    const miniGuideP2 = document.getElementById('mini-guide-p2');
     const bannerOverlay = document.getElementById('banner-overlay');
     const pauseToTitleBtn = document.getElementById('pause-to-title-btn');
     const muteBtn = document.getElementById('mute-btn');
@@ -681,12 +900,55 @@
     const cardP2El = document.getElementById('card-p2');
     const stocksP1El = document.getElementById('stocks-p1');
     const stocksP2El = document.getElementById('stocks-p2');
+    const tagP1El = document.getElementById('tag-p1');
     const tagP2El = document.getElementById('tag-p2');
+    const nameP1El = document.getElementById('name-p1');
+    const nameP2El = document.getElementById('name-p2');
     const winnerTextEl = document.getElementById('winner-text');
     const resultSubEl = document.getElementById('result-sub');
 
+    // キャラ選択カードUI生成
+    function renderCharSelect() {
+        charGrid.innerHTML = '';
+        CHARACTERS.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'char-card' + (c.id === selectedCharId ? ' selected' : '');
+            if (c.id === selectedCharId) {
+                card.style.borderColor = c.color;
+                card.style.boxShadow = `0 0 22px ${c.color}66`;
+            }
+
+            const bar = (val) => `
+                <div class="stat-track">
+                    <div class="stat-fill" style="width:${val * 20}%; background:${c.color};"></div>
+                </div>
+            `;
+
+            card.innerHTML = `
+                <div class="char-avatar" style="background:${c.color}33; border-color:${c.color};">${c.emoji}</div>
+                <div class="char-card-name" style="color:${c.color};">${c.name}</div>
+                <div class="char-card-type">${c.type}</div>
+                <div class="char-card-desc">${c.desc}</div>
+                <div class="stat-bars">
+                    <div class="stat-row"><span class="stat-label">速度</span>${bar(c.stats.speed)}</div>
+                    <div class="stat-row"><span class="stat-label">火力</span>${bar(c.stats.power)}</div>
+                    <div class="stat-row"><span class="stat-label">重さ</span>${bar(c.stats.weight)}</div>
+                </div>
+            `;
+
+            card.addEventListener('click', () => {
+                sound.init();
+                sound.playBeep(520, 0.08);
+                selectedCharId = c.id;
+                renderCharSelect();
+            });
+            charGrid.appendChild(card);
+        });
+    }
+    renderCharSelect();
+
     // =========================================================================
-    // 4. 入力管理
+    // 5. 入力管理
     // =========================================================================
     const keys = {};
     const justPressed = {};
@@ -713,21 +975,19 @@
     }
 
     // =========================================================================
-    // 5. パーティクル・エフェクト・飛び道具
+    // 6. パーティクル・エフェクト・飛び道具
     // =========================================================================
     let particles = [];
     let projectiles = [];
     let shockwaves = [];
     let stars = [];
 
-    // 背景の星を初期化
     for (let i = 0; i < 90; i++) {
         stars.push({
             x: Math.random() * WORLD_W,
             y: Math.random() * WORLD_H * 0.85,
             r: Math.random() * 1.8 + 0.5,
-            alpha: Math.random() * 0.7 + 0.3,
-            speed: Math.random() * 0.02 + 0.005
+            alpha: Math.random() * 0.7 + 0.3
         });
     }
 
@@ -749,7 +1009,6 @@
     }
 
     function spawnBurstEffect(x, y, color) {
-        // 画面端から内側へ向かう光の柱＆爆発
         const clampedX = Math.max(0, Math.min(WORLD_W, x));
         const clampedY = Math.max(0, Math.min(WORLD_H, y));
         const angleToCenter = Math.atan2(WORLD_H / 2 - clampedY, WORLD_W / 2 - clampedX);
@@ -777,20 +1036,24 @@
     }
 
     // =========================================================================
-    // 6. ファイタークラス
+    // 7. ファイタークラス
     // =========================================================================
     class Fighter {
-        constructor(id, name, color, accentColor, startX, facing) {
+        constructor(id, charData, startX, facing) {
             this.id = id;
-            this.name = name;
-            this.color = color;
-            this.accentColor = accentColor;
             this.startX = startX;
             this.startY = 260;
-
-            this.w = 42;
-            this.h = 62;
+            this.applyCharacter(charData);
             this.resetAll(facing);
+        }
+
+        applyCharacter(charData) {
+            this.char = charData;
+            this.name = charData.name;
+            this.color = charData.color;
+            this.accentColor = charData.accentColor;
+            this.w = charData.width;
+            this.h = charData.height;
         }
 
         resetAll(facing) {
@@ -811,20 +1074,17 @@
             this.jumpsLeft = 2;
             this.dropThroughTimer = 0;
 
-            // 状態管理
             this.hitstun = 0;
-            this.invincible = withInvincible ? 120 : 0; // リスポーン無敵
+            this.invincible = withInvincible ? 120 : 0;
             this.shielding = false;
             this.shieldHp = 100;
             this.shieldBreakTimer = 0;
 
-            // 攻撃管理
             this.attackTimer = 0;
-            this.attackType = null; // 'neutral', 'side', 'up'
+            this.attackType = null;
             this.attackHitTargets = new Set();
             this.specialCooldown = 0;
 
-            // アニメーション用
             this.animFrame = 0;
             this.cardShake = 0;
             this.respawnPlatform = withInvincible ? 90 : 0;
@@ -836,14 +1096,12 @@
         takeHit(dmg, kbBase, kbScale, angleRad, attackerColor, hitX, hitY) {
             if (this.invincible > 0) return false;
 
-            // シールド判定
             if (this.shielding && this.shieldHp > 0) {
-                this.shieldHp -= dmg * 2.2;
+                this.shieldHp -= dmg * 2.1;
                 this.vx += Math.cos(angleRad) * 5;
                 sound.playShieldBlock();
                 spawnParticles(hitX, hitY, '#ffffff', 8, 5, 4, 15);
                 if (this.shieldHp <= 0) {
-                    // シールドブレイク
                     this.shieldHp = 0;
                     this.shielding = false;
                     this.shieldBreakTimer = 110;
@@ -854,25 +1112,22 @@
                 return 'shielded';
             }
 
-            // ダメージ加算
             this.damage = Math.min(999, this.damage + dmg);
             this.cardShake = 12;
 
-            // スマブラ風吹っ飛び計算式
-            const knockback = kbBase + (this.damage * kbScale) * (0.08 + this.damage * 0.0012);
+            // 重さによるふっとび軽減
+            const weightFactor = 1 / this.char.weight;
+            const knockback = (kbBase + (this.damage * kbScale) * (0.08 + this.damage * 0.0012)) * weightFactor;
             this.vx = Math.cos(angleRad) * knockback;
             this.vy = Math.sin(angleRad) * knockback;
             this.onGround = false;
 
-            // 硬直（ヒットスタン）
-            this.hitstun = Math.min(65, Math.floor(knockback * 1.45 + 8));
+            this.hitstun = Math.min(65, Math.floor(knockback * 1.4 + 8));
 
-            // ヒットストップ＆画面揺れ
-            const hitstop = Math.min(12, Math.floor(3 + knockback * 0.28));
+            const hitstop = Math.min(12, Math.floor(3 + knockback * 0.25));
             gameState.hitstop = Math.max(gameState.hitstop, hitstop);
             gameState.screenShake = Math.max(gameState.screenShake, Math.min(22, knockback * 0.65));
 
-            // 音とエフェクト
             sound.playHit(dmg);
             spawnParticles(hitX, hitY, '#ffffff', 10, 9, 5, 16);
             spawnParticles(hitX, hitY, attackerColor, 14, 12, 6, 22);
@@ -887,60 +1142,105 @@
 
         getAttackHitbox() {
             if (this.attackTimer <= 0 || !this.attackType) return null;
-            // 攻撃発生フレーム中のみ判定を出す
+            const aMult = this.char.attackMult;
+            const kMult = this.char.kbMult;
+
             if (this.attackType === 'neutral' && this.attackTimer >= 6 && this.attackTimer <= 13) {
                 return {
-                    x: this.facing > 0 ? this.x + this.w - 4 : this.x - 44,
-                    y: this.y + 12,
-                    w: 48, h: 36,
-                    dmg: 8, kbBase: 5.5, kbScale: 2.8,
+                    x: this.facing > 0 ? this.x + this.w - 4 : this.x - 46,
+                    y: this.y + 10,
+                    w: 50, h: 38,
+                    dmg: Math.round(9 * aMult),
+                    kbBase: 5.5 * kMult,
+                    kbScale: 2.9 * kMult,
                     angle: this.facing > 0 ? -0.35 : Math.PI + 0.35
                 };
             }
             if (this.attackType === 'side' && this.attackTimer >= 6 && this.attackTimer <= 16) {
                 return {
-                    x: this.facing > 0 ? this.x + this.w - 6 : this.x - 62,
-                    y: this.y + 8,
-                    w: 68, h: 42,
-                    dmg: 14, kbBase: 8.5, kbScale: 4.5,
+                    x: this.facing > 0 ? this.x + this.w - 6 : this.x - 66,
+                    y: this.y + 6,
+                    w: 72, h: 44,
+                    dmg: Math.round(14 * aMult),
+                    kbBase: 8.5 * kMult,
+                    kbScale: 4.5 * kMult,
                     angle: this.facing > 0 ? -0.45 : Math.PI + 0.45
-                };
-            }
-            if (this.attackType === 'up' && this.attackTimer >= 6 && this.attackTimer <= 16) {
-                return {
-                    x: this.x - 16,
-                    y: this.y - 46,
-                    w: this.w + 32, h: 52,
-                    dmg: 12, kbBase: 7.5, kbScale: 4.2,
-                    angle: -Math.PI / 2 + (this.facing > 0 ? 0.18 : -0.18)
                 };
             }
             return null;
         }
 
-        fireProjectile() {
+        fireSpecial() {
             if (this.specialCooldown > 0) return;
-            this.specialCooldown = 38;
+            this.specialCooldown = this.char.specialCooldown;
             this.attackTimer = 14;
             this.attackType = 'special';
-            sound.playSpecial();
+            sound.playSpecial(this.char.specialType);
 
-            const speed = 11.5 * this.facing;
-            projectiles.push({
-                ownerId: this.id,
-                x: this.centerX + this.facing * 26,
-                y: this.centerY - 4,
-                vx: speed,
-                vy: 0,
-                r: 13,
-                color: this.color,
-                accent: this.accentColor,
-                dmg: 11,
-                kbBase: 6.5,
-                kbScale: 3.1,
-                life: 95
-            });
-            spawnParticles(this.centerX + this.facing * 24, this.centerY - 4, this.color, 6, 4, 4, 12);
+            const startX = this.centerX + this.facing * (this.w / 2 + 12);
+            const startY = this.centerY - 4;
+            const aMult = this.char.attackMult;
+            const kMult = this.char.kbMult;
+
+            if (this.char.specialType === 'shuriken') {
+                // ニンジャ：高速の手裏剣
+                projectiles.push({
+                    ownerId: this.id,
+                    type: 'shuriken',
+                    x: startX, y: startY,
+                    vx: 16.5 * this.facing, vy: 0,
+                    r: 11, rot: 0,
+                    color: this.color, accent: this.accentColor,
+                    dmg: Math.round(7 * aMult),
+                    kbBase: 4.2 * kMult,
+                    kbScale: 2.1 * kMult,
+                    life: 70, homing: false
+                });
+            } else if (this.char.specialType === 'shockwave') {
+                // ヘビー：大きな衝撃波
+                projectiles.push({
+                    ownerId: this.id,
+                    type: 'shockwave',
+                    x: startX, y: startY + 2,
+                    vx: 7.2 * this.facing, vy: 0,
+                    r: 26, rot: 0,
+                    color: this.color, accent: this.accentColor,
+                    dmg: Math.round(17 * aMult),
+                    kbBase: 10.5 * kMult,
+                    kbScale: 4.4 * kMult,
+                    life: 62, homing: false
+                });
+            } else if (this.char.specialType === 'orb') {
+                // ウィザード：少し大きめで相手を追尾（誘導）する魔法球
+                projectiles.push({
+                    ownerId: this.id,
+                    type: 'orb',
+                    x: startX, y: startY,
+                    vx: 7.2 * this.facing, vy: 0,
+                    r: 19, rot: 0,
+                    color: this.color, accent: this.accentColor,
+                    dmg: Math.round(12 * aMult),
+                    kbBase: 6.8 * kMult,
+                    kbScale: 3.4 * kMult,
+                    life: 145, homing: true, homingSpeed: 8.2
+                });
+            } else {
+                // ストライカー：まっすぐ飛ぶエネルギー弾
+                projectiles.push({
+                    ownerId: this.id,
+                    type: 'energy',
+                    x: startX, y: startY,
+                    vx: 11.5 * this.facing, vy: 0,
+                    r: 13, rot: 0,
+                    color: this.color, accent: this.accentColor,
+                    dmg: Math.round(11 * aMult),
+                    kbBase: 6.5 * kMult,
+                    kbScale: 3.1 * kMult,
+                    life: 95, homing: false
+                });
+            }
+
+            spawnParticles(startX, startY, this.color, 7, 4, 4, 12);
         }
 
         update(input, opponent) {
@@ -960,17 +1260,14 @@
                 this.shieldBreakTimer--;
             }
 
-            // シールド回復
             if (!this.shielding && this.shieldBreakTimer === 0 && this.shieldHp < 100) {
-                this.shieldHp = Math.min(100, this.shieldHp + 0.32);
+                this.shieldHp = Math.min(100, this.shieldHp + 0.34);
             }
 
-            // ヒットスタン中
             if (this.hitstun > 0) {
                 this.hitstun--;
                 this.shielding = false;
                 this.attackTimer = 0;
-                // 吹っ飛び中の軌跡エフェクト
                 if (this.hitstun % 2 === 0 && Math.hypot(this.vx, this.vy) > 9) {
                     particles.push({
                         x: this.centerX, y: this.centerY,
@@ -980,7 +1277,6 @@
                     });
                 }
             } else {
-                // 通常行動可能
                 if (this.attackTimer > 0) {
                     this.attackTimer--;
                     if (this.attackTimer === 0) {
@@ -989,7 +1285,7 @@
                     }
                 }
 
-                // シールド処理
+                // シールド（Aキー押しっぱなし）
                 if (input.shield && this.onGround && this.attackTimer === 0 && this.shieldBreakTimer === 0 && this.shieldHp > 8) {
                     this.shielding = true;
                     this.shieldHp -= 0.45;
@@ -998,10 +1294,9 @@
                     this.shielding = false;
                 }
 
-                // 移動・ジャンプ・攻撃
                 if (!this.shielding && this.respawnPlatform === 0) {
-                    const maxSpeed = this.attackTimer > 0 ? 3.2 : 6.8;
-                    const accel = this.onGround ? 1.15 : 0.72;
+                    const maxSpeed = this.attackTimer > 0 ? this.char.maxSpeed * 0.48 : this.char.maxSpeed;
+                    const accel = this.onGround ? this.char.accelGround : this.char.accelAir;
 
                     if (input.left) {
                         this.vx -= accel;
@@ -1012,17 +1307,16 @@
                         if (this.attackTimer === 0) this.facing = 1;
                     }
 
-                    // 最高速度クランプ
                     if (!input.left && !input.right) {
                         this.vx *= this.onGround ? 0.76 : 0.94;
                     } else if (Math.abs(this.vx) > maxSpeed) {
                         this.vx += (Math.sign(this.vx) * maxSpeed - this.vx) * 0.25;
                     }
 
-                    // ジャンプ（2段ジャンプ対応）
+                    // ジャンプ（Wキー / 2段ジャンプ可）
                     if (input.jumpPressed && this.jumpsLeft > 0 && this.attackTimer <= 5) {
                         const isDouble = !this.onGround && this.jumpsLeft === 1;
-                        this.vy = isDouble ? -13.2 : -14.2;
+                        this.vy = isDouble ? -this.char.doubleJumpPower : -this.char.jumpPower;
                         this.onGround = false;
                         this.jumpsLeft--;
                         sound.playJump(isDouble);
@@ -1036,25 +1330,22 @@
                         }
                     }
 
-                    // 急降下・すり抜け
+                    // すり抜け床を降りる＆空中急降下（下矢印）
                     if (input.down) {
                         if (this.onGround) {
                             this.dropThroughTimer = 14;
                         } else if (this.vy < FAST_FALL_SPEED) {
-                            this.vy += 1.4;
+                            this.vy += 1.45;
                         }
                     }
 
-                    // 通常攻撃（上・横・ニュートラル）
+                    // 通常攻撃（Dキー）
                     if (input.attackPressed && this.attackTimer === 0) {
                         this.attackHitTargets.clear();
-                        if (input.up) {
-                            this.attackType = 'up';
-                            this.attackTimer = 20;
-                        } else if (input.left || input.right) {
+                        if (input.left || input.right) {
                             this.attackType = 'side';
                             this.attackTimer = 22;
-                            this.vx += this.facing * 3.5; // 踏み込み
+                            this.vx += this.facing * 3.5;
                         } else {
                             this.attackType = 'neutral';
                             this.attackTimer = 17;
@@ -1062,20 +1353,18 @@
                         sound.playSwing();
                     }
 
-                    // 必殺技（エネルギー弾）
+                    // 必殺技（Sキー）
                     if (input.specialPressed && this.attackTimer === 0) {
-                        this.fireProjectile();
+                        this.fireSpecial();
                     }
                 }
             }
 
-            // 重力と物理移動
             if (this.respawnPlatform > 0) {
                 this.vx = 0;
                 this.vy = 0;
             } else {
                 this.vy += GRAVITY;
-                // 空気抵抗（ヒットスタン中は少し弱めにして吹っ飛びを維持）
                 if (this.hitstun > 0) {
                     this.vx *= 0.985;
                     this.vy *= 0.99;
@@ -1086,13 +1375,10 @@
             this.x += this.vx;
             this.y += this.vy;
 
-            // 足場との当たり判定
             this.onGround = false;
             if (this.vy >= 0) {
                 for (const plat of PLATFORMS) {
-                    // すり抜け足場判定
                     if (plat.passThrough && this.dropThroughTimer > 0) continue;
-
                     const withinX = this.x + this.w - 6 > plat.x && this.x + 6 < plat.x + plat.w;
                     const crossedTop = prevBottom <= plat.y + 10 && this.y + this.h >= plat.y;
 
@@ -1106,7 +1392,6 @@
                 }
             }
 
-            // 攻撃ヒット判定
             const hitbox = this.getAttackHitbox();
             if (hitbox && !this.attackHitTargets.has(opponent.id)) {
                 const hit = (
@@ -1123,7 +1408,6 @@
                 }
             }
 
-            // バースト判定
             if (
                 this.x + this.w < BLAST_ZONE.left ||
                 this.x > BLAST_ZONE.right ||
@@ -1151,9 +1435,8 @@
         draw(ctx) {
             ctx.save();
 
-            // リスポーン足場
             if (this.respawnPlatform > 0) {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
                 ctx.shadowColor = this.color;
                 ctx.shadowBlur = 15;
                 ctx.beginPath();
@@ -1162,7 +1445,6 @@
                 ctx.shadowBlur = 0;
             }
 
-            // 無敵中の点滅
             if (this.invincible > 0 && Math.floor(this.animFrame / 4) % 2 === 0) {
                 ctx.globalAlpha = 0.45;
             }
@@ -1171,23 +1453,20 @@
             const cy = this.centerY;
 
             ctx.translate(cx, cy);
-
-            // 吹っ飛び回転
             if (this.hitstun > 4) {
                 ctx.rotate(this.animFrame * 0.45 * (this.vx >= 0 ? 1 : -1));
             } else {
-                // 走り傾斜
                 ctx.rotate(this.vx * 0.025);
             }
-
-            // 向き反転
             ctx.scale(this.facing, 1);
 
-            // ファイター本体描画（スタイリッシュな近未来アーマー風シルエット）
             const breath = Math.sin(this.animFrame * 0.12) * 1.5;
+            const scaleW = this.w / 42;
+            const scaleH = this.h / 62;
+            ctx.scale(scaleW, scaleH);
 
-            // マフラー・オーラ尾
-            ctx.fillStyle = this.accentColor;
+            // マフラー・マント
+            ctx.fillStyle = this.char.id === 'wizard' ? '#581c87' : this.accentColor;
             ctx.beginPath();
             ctx.moveTo(-6, -12 + breath);
             ctx.quadraticCurveTo(-24 - Math.abs(this.vx) * 2, -6 + Math.sin(this.animFrame * 0.3) * 6, -34 - Math.abs(this.vx) * 3, 2 + breath);
@@ -1212,13 +1491,13 @@
             ctx.fill();
             ctx.shadowBlur = 0;
 
-            // 胸のコア
+            // 胸コア
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.arc(4, -2 + breath, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // 頭部（バイザー付きヘルメット）
+            // 頭部
             ctx.fillStyle = '#f8fafc';
             ctx.beginPath();
             ctx.arc(0, -22 + breath, 13, 0, Math.PI * 2);
@@ -1230,18 +1509,45 @@
             ctx.roundRect(-2, -26 + breath, 16, 7, 3);
             ctx.fill();
 
-            // 頭のトサカ/エネルギーフィン
-            ctx.fillStyle = this.accentColor;
-            ctx.beginPath();
-            ctx.moveTo(-4, -33 + breath);
-            ctx.lineTo(-14, -40 + breath);
-            ctx.lineTo(-10, -28 + breath);
-            ctx.closePath();
-            ctx.fill();
+            // キャラごとの頭飾りアクセント
+            if (this.char.id === 'wizard') {
+                // 魔法使いのとんがり帽子
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(-17, -30 + breath);
+                ctx.lineTo(16, -30 + breath);
+                ctx.lineTo(-4, -52 + breath);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-13, -33 + breath, 24, 3);
+            } else if (this.char.id === 'ninja') {
+                // ニンジャのハチマキ尾
+                ctx.fillStyle = this.accentColor;
+                ctx.fillRect(-14, -30 + breath, 26, 4);
+            } else if (this.char.id === 'heavy') {
+                // ヘビーの重装ツノ
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.moveTo(4, -34 + breath);
+                ctx.lineTo(14, -44 + breath);
+                ctx.lineTo(10, -28 + breath);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                // ストライカーのエネルギーフィン
+                ctx.fillStyle = this.accentColor;
+                ctx.beginPath();
+                ctx.moveTo(-4, -33 + breath);
+                ctx.lineTo(-14, -40 + breath);
+                ctx.lineTo(-10, -28 + breath);
+                ctx.closePath();
+                ctx.fill();
+            }
 
             ctx.restore();
 
-            // 攻撃エフェクト（斬撃・エネルギーアーク）
+            // 通常攻撃エフェクト
             const hb = this.getAttackHitbox();
             if (hb) {
                 ctx.save();
@@ -1251,40 +1557,28 @@
                 ctx.lineWidth = 4;
                 ctx.shadowColor = this.accentColor;
                 ctx.shadowBlur = 16;
-
-                if (this.attackType === 'neutral' || this.attackType === 'side') {
-                    ctx.beginPath();
-                    ctx.ellipse(
-                        hb.x + hb.w / 2,
-                        hb.y + hb.h / 2,
-                        hb.w / 2,
-                        hb.h / 2.2,
-                        0,
-                        this.facing > 0 ? -Math.PI * 0.6 : Math.PI * 0.4,
-                        this.facing > 0 ? Math.PI * 0.6 : Math.PI * 1.6
-                    );
-                    ctx.fill();
-                    ctx.stroke();
-                } else if (this.attackType === 'up') {
-                    ctx.beginPath();
-                    ctx.arc(this.centerX, this.y + 4, 46, Math.PI * 1.05, Math.PI * 1.95);
-                    ctx.lineWidth = 14;
-                    ctx.strokeStyle = this.color;
-                    ctx.stroke();
-                    ctx.lineWidth = 5;
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.stroke();
-                }
+                ctx.beginPath();
+                ctx.ellipse(
+                    hb.x + hb.w / 2,
+                    hb.y + hb.h / 2,
+                    hb.w / 2,
+                    hb.h / 2.2,
+                    0,
+                    this.facing > 0 ? -Math.PI * 0.6 : Math.PI * 0.4,
+                    this.facing > 0 ? Math.PI * 0.6 : Math.PI * 1.6
+                );
+                ctx.fill();
+                ctx.stroke();
                 ctx.restore();
             }
 
-            // シールド描画
+            // シールド
             if (this.shielding && this.shieldHp > 0) {
                 const ratio = this.shieldHp / 100;
                 const radius = 26 + ratio * 22;
                 ctx.save();
-                ctx.fillStyle = this.id === 1 ? 'rgba(0, 210, 255, 0.28)' : 'rgba(255, 75, 43, 0.28)';
-                ctx.strokeStyle = this.id === 1 ? '#38bdf8' : '#fb7185';
+                ctx.fillStyle = `${this.color}44`;
+                ctx.strokeStyle = this.accentColor;
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.arc(this.centerX, this.centerY, radius, 0, Math.PI * 2);
@@ -1293,14 +1587,13 @@
                 ctx.restore();
             }
 
-            // 頭上のプレイヤーマーカー（1P / 2P / CPU）
+            // 頭上マーカー
             ctx.save();
             ctx.font = '900 13px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillStyle = this.color;
-            const label = this.id === 1 ? '1P' : (gameState.mode === 'cpu' ? 'CPU' : '2P');
+            const label = this.id === 1 ? '1P' : 'CPU';
             ctx.fillText(label, this.centerX, this.y - 24);
-            // 小さな下向き三角
             ctx.beginPath();
             ctx.moveTo(this.centerX - 6, this.y - 19);
             ctx.lineTo(this.centerX + 6, this.y - 19);
@@ -1312,15 +1605,14 @@
     }
 
     // =========================================================================
-    // 7. CPU AI
+    // 8. CPU AI
     // =========================================================================
     function getCpuInput(cpu, target) {
         const inp = {
-            left: false, right: false, up: false, down: false,
+            left: false, right: false, down: false,
             jumpPressed: false, attackPressed: false, specialPressed: false, shield: false
         };
 
-        // 復帰優先（メインステージ外に出たら戻る）
         const mainPlat = PLATFORMS[0];
         if (cpu.centerX < mainPlat.x + 25) {
             inp.right = true;
@@ -1337,35 +1629,29 @@
         const dy = target.centerY - cpu.centerY;
         const dist = Math.hypot(dx, dy);
 
-        // 相手に向かって近づく
-        if (Math.abs(dx) > 52) {
+        // ウィザードCPUは少し距離を取りたがる
+        const preferredDist = cpu.char.id === 'wizard' ? 190 : 52;
+        if (Math.abs(dx) > preferredDist) {
             if (dx > 0) inp.right = true;
             else inp.left = true;
         } else {
-            // 近いときに向きを調整
             if (dx > 0) cpu.facing = 1;
             else cpu.facing = -1;
         }
 
-        // 上の足場にいる相手を追いかける
         if (dy < -75 && Math.random() < 0.06 && cpu.jumpsLeft > 0) {
             inp.jumpPressed = true;
         }
-
-        // 下にいる相手へ降りる
         if (dy > 80 && cpu.onGround && Math.random() < 0.05) {
             inp.down = true;
         }
 
-        // 攻撃判定
-        if (dist < 95 && Math.random() < 0.085) {
-            if (dy < -35) inp.up = true;
+        if (dist < 95 && Math.random() < 0.08) {
             inp.attackPressed = true;
-        } else if (dist > 220 && Math.abs(dy) < 45 && cpu.specialCooldown === 0 && Math.random() < 0.025) {
+        } else if (dist > 180 && cpu.specialCooldown === 0 && Math.random() < (cpu.char.id === 'wizard' ? 0.045 : 0.025)) {
             inp.specialPressed = true;
         }
 
-        // 相手の攻撃に対するシールド
         if (target.attackTimer > 0 && dist < 110 && Math.random() < 0.12) {
             inp.shield = true;
         }
@@ -1374,22 +1660,35 @@
     }
 
     // =========================================================================
-    // 8. ゲーム状態管理・描画
+    // 9. ゲーム状態・HUD更新
     // =========================================================================
     const gameState = {
-        phase: 'title', // 'title', 'countdown', 'playing', 'result'
-        mode: 'cpu',    // 'cpu', '2p'
+        phase: 'title',
         hitstop: 0,
         screenShake: 0,
         countdownTimer: 0
     };
 
-    const p1 = new Fighter(1, 'ブレイズ', '#00d2ff', '#7dd3fc', 420, 1);
-    const p2 = new Fighter(2, 'ノヴァ', '#ff4b2b', '#fda4af', 820, -1);
+    const p1 = new Fighter(1, CHARACTERS[0], 420, 1);
+    const p2 = new Fighter(2, CHARACTERS[1], 820, -1);
 
-    function startMatch(mode) {
+    function pickRandomCpuChar(excludeId) {
+        const pool = CHARACTERS.filter(c => c.id !== excludeId);
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function startMatch() {
         sound.init();
-        gameState.mode = mode;
+        const p1Char = CHARACTERS.find(c => c.id === selectedCharId) || CHARACTERS[0];
+        const cpuChar = pickRandomCpuChar(p1Char.id);
+        lastCpuCharId = cpuChar.id;
+
+        p1.applyCharacter(p1Char);
+        p2.applyCharacter(cpuChar);
+
+        p1.resetAll(1);
+        p2.resetAll(-1);
+
         gameState.phase = 'countdown';
         gameState.countdownTimer = 95;
         gameState.hitstop = 0;
@@ -1399,10 +1698,12 @@
         projectiles = [];
         shockwaves = [];
 
-        p1.resetAll(1);
-        p2.resetAll(-1);
-
-        tagP2El.textContent = 'CPU';
+        cardP1El.style.borderLeft = `6px solid ${p1.color}`;
+        cardP2El.style.borderLeft = `6px solid ${p2.color}`;
+        tagP1El.style.color = p1.color;
+        tagP2El.style.color = p2.color;
+        nameP1El.textContent = p1.name;
+        nameP2El.textContent = p2.name;
 
         titleScreen.classList.add('hidden');
         resultScreen.classList.add('hidden');
@@ -1425,7 +1726,7 @@
             if (gameState.phase !== 'result') return;
             bannerOverlay.classList.add('hidden');
             const winner = winnerId === 1 ? p1 : p2;
-            const winLabel = winnerId === 1 ? '1P' : (gameState.mode === 'cpu' ? 'CPU' : '2P');
+            const winLabel = winnerId === 1 ? '1P' : 'CPU';
             winnerTextEl.textContent = `${winLabel} 勝利！`;
             winnerTextEl.style.color = winner.color;
             resultSubEl.textContent = `${winner.name}の勝利！`;
@@ -1465,23 +1766,24 @@
         stocksP1El.innerHTML = '';
         for (let i = 0; i < p1.stocks; i++) {
             const el = document.createElement('div');
-            el.className = 'stock-icon stock-p1';
+            el.className = 'stock-icon';
+            el.style.background = p1.color;
             stocksP1El.appendChild(el);
         }
 
         stocksP2El.innerHTML = '';
         for (let i = 0; i < p2.stocks; i++) {
             const el = document.createElement('div');
-            el.className = 'stock-icon stock-p2';
+            el.className = 'stock-icon';
+            el.style.background = p2.color;
             stocksP2El.appendChild(el);
         }
     }
 
     // =========================================================================
-    // 9. 背景＆ステージ描画
+    // 10. 背景・ステージ描画
     // =========================================================================
     function drawBackground() {
-        // 夕焼け×宇宙のグラデーション背景
         const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
         grad.addColorStop(0, '#090d1f');
         grad.addColorStop(0.45, '#1b1d42');
@@ -1490,7 +1792,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-        // 瞬く星
         const time = Date.now() * 0.001;
         for (const s of stars) {
             ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha * (0.6 + 0.4 * Math.sin(time * 2 + s.x))})`;
@@ -1499,7 +1800,6 @@
             ctx.fill();
         }
 
-        // 大きな惑星（背景オブジェクト）
         const planetGrad = ctx.createRadialGradient(920, 170, 20, 960, 210, 140);
         planetGrad.addColorStop(0, '#ffd6a5');
         planetGrad.addColorStop(0.4, '#ff7b54');
@@ -1509,7 +1809,6 @@
         ctx.arc(960, 210, 140, 0, Math.PI * 2);
         ctx.fill();
 
-        // 遠くの山・浮島シルエット
         ctx.fillStyle = 'rgba(15, 20, 40, 0.5)';
         ctx.beginPath();
         ctx.moveTo(0, WORLD_H);
@@ -1528,7 +1827,6 @@
     function drawStage() {
         for (const plat of PLATFORMS) {
             if (plat.isMain) {
-                // メインステージ下部（浮島風の逆台形）
                 const baseGrad = ctx.createLinearGradient(0, plat.y, 0, plat.y + 150);
                 baseGrad.addColorStop(0, '#334155');
                 baseGrad.addColorStop(0.4, '#1e293b');
@@ -1542,19 +1840,16 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // ステージ上面のネオンライン
                 ctx.fillStyle = '#0ea5e9';
                 ctx.shadowColor = '#0ea5e9';
                 ctx.shadowBlur = 14;
                 ctx.fillRect(plat.x, plat.y, plat.w, 8);
                 ctx.shadowBlur = 0;
 
-                // 崖のアクセント
                 ctx.fillStyle = '#e2e8f0';
                 ctx.fillRect(plat.x, plat.y, 18, 12);
                 ctx.fillRect(plat.x + plat.w - 18, plat.y, 18, 12);
             } else {
-                // すり抜け足場
                 ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
                 ctx.shadowColor = '#38bdf8';
                 ctx.shadowBlur = 10;
@@ -1570,7 +1865,7 @@
     }
 
     // =========================================================================
-    // 10. メインゲームループ
+    // 11. メインループ
     // =========================================================================
     function update() {
         if (gameState.phase === 'countdown') {
@@ -1590,11 +1885,9 @@
             if (gameState.hitstop > 0) {
                 gameState.hitstop--;
             } else {
-                // 1P 入力（矢印キー移動 / Wジャンプ / D攻撃 / Aシールド / S必殺技）
                 const p1Input = {
                     left: !!keys['ArrowLeft'],
                     right: !!keys['ArrowRight'],
-                    up: !!keys['ArrowUp'],
                     down: !!keys['ArrowDown'],
                     jumpPressed: !!justPressed['KeyW'],
                     attackPressed: !!justPressed['KeyD'],
@@ -1602,28 +1895,42 @@
                     shield: !!keys['KeyA']
                 };
 
-                // CPU 入力
                 const p2Input = getCpuInput(p2, p1);
 
                 p1.update(p1Input, p2);
                 p2.update(p2Input, p1);
 
-                // 飛び道具更新
+                // 飛び道具更新（ウィザードの追尾魔法球を含む）
                 for (let i = projectiles.length - 1; i >= 0; i--) {
                     const pr = projectiles[i];
+                    const target = pr.ownerId === 1 ? p2 : p1;
+
+                    if (pr.homing) {
+                        const dx = target.centerX - pr.x;
+                        const dy = target.centerY - pr.y;
+                        const targetAngle = Math.atan2(dy, dx);
+                        const curAngle = Math.atan2(pr.vy, pr.vx);
+                        let diff = targetAngle - curAngle;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        // ほどよい誘導性能
+                        const newAngle = curAngle + Math.max(-0.06, Math.min(0.06, diff));
+                        pr.vx = Math.cos(newAngle) * pr.homingSpeed;
+                        pr.vy = Math.sin(newAngle) * pr.homingSpeed;
+                    }
+
                     pr.x += pr.vx;
                     pr.y += pr.vy;
+                    pr.rot += 0.35;
                     pr.life--;
 
-                    // 軌跡パーティクル
                     if (pr.life % 2 === 0) {
                         particles.push({
                             x: pr.x, y: pr.y, vx: 0, vy: 0,
-                            color: pr.accent, size: pr.r * 0.65, life: 10, maxLife: 10, gravity: 0
+                            color: pr.accent, size: pr.r * 0.55, life: 11, maxLife: 11, gravity: 0
                         });
                     }
 
-                    const target = pr.ownerId === 1 ? p2 : p1;
                     const hit = (
                         pr.x + pr.r > target.x &&
                         pr.x - pr.r < target.x + target.w &&
@@ -1638,7 +1945,7 @@
                         continue;
                     }
 
-                    if (pr.life <= 0 || pr.x < BLAST_ZONE.left || pr.x > BLAST_ZONE.right) {
+                    if (pr.life <= 0 || pr.x < BLAST_ZONE.left || pr.x > BLAST_ZONE.right || pr.y < BLAST_ZONE.top || pr.y > BLAST_ZONE.bottom) {
                         projectiles.splice(i, 1);
                     }
                 }
@@ -1647,7 +1954,6 @@
             }
         }
 
-        // パーティクル更新
         for (let i = particles.length - 1; i >= 0; i--) {
             const pt = particles[i];
             pt.x += pt.vx;
@@ -1657,7 +1963,6 @@
             if (pt.life <= 0) particles.splice(i, 1);
         }
 
-        // 衝撃波更新
         for (let i = shockwaves.length - 1; i >= 0; i--) {
             const sw = shockwaves[i];
             sw.r += (sw.maxR - sw.r) * 0.25;
@@ -1676,7 +1981,6 @@
     function render() {
         ctx.save();
 
-        // 画面揺れ適用
         if (gameState.screenShake > 0) {
             const sx = (Math.random() - 0.5) * gameState.screenShake * 1.4;
             const sy = (Math.random() - 0.5) * gameState.screenShake * 1.4;
@@ -1686,7 +1990,6 @@
         drawBackground();
         drawStage();
 
-        // 衝撃波
         for (const sw of shockwaves) {
             ctx.save();
             ctx.globalAlpha = sw.life / sw.maxLife;
@@ -1698,28 +2001,64 @@
             ctx.restore();
         }
 
-        // ファイター描画
         if (gameState.phase !== 'title') {
             p1.draw(ctx);
             p2.draw(ctx);
         }
 
-        // 飛び道具描画
+        // 飛び道具描画（種類別ビジュアル）
         for (const pr of projectiles) {
             ctx.save();
-            ctx.fillStyle = '#ffffff';
+            ctx.translate(pr.x, pr.y);
             ctx.shadowColor = pr.color;
             ctx.shadowBlur = 18;
-            ctx.beginPath();
-            ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = pr.color;
-            ctx.lineWidth = 4;
-            ctx.stroke();
+
+            if (pr.type === 'shuriken') {
+                ctx.rotate(pr.rot);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.strokeStyle = pr.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let k = 0; k < 4; k++) {
+                    const a = (k * Math.PI) / 2;
+                    ctx.lineTo(Math.cos(a) * pr.r * 1.35, Math.sin(a) * pr.r * 1.35);
+                    ctx.lineTo(Math.cos(a + Math.PI / 4) * pr.r * 0.4, Math.sin(a + Math.PI / 4) * pr.r * 0.4);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (pr.type === 'shockwave') {
+                ctx.fillStyle = `${pr.color}88`;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, pr.r * 0.75, pr.r * 1.25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (pr.type === 'orb') {
+                const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, pr.r);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.5, pr.accent);
+                grad.addColorStop(1, pr.color);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#f5d0fe';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = pr.color;
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            }
             ctx.restore();
         }
 
-        // パーティクル描画
         for (const pt of particles) {
             ctx.save();
             ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -1740,10 +2079,10 @@
     }
 
     // =========================================================================
-    // 11. イベントリスナー登録
+    // 12. イベント登録
     // =========================================================================
-    document.getElementById('btn-start-battle').addEventListener('click', () => startMatch('cpu'));
-    document.getElementById('btn-rematch').addEventListener('click', () => startMatch('cpu'));
+    document.getElementById('btn-start-battle').addEventListener('click', startMatch);
+    document.getElementById('btn-rematch').addEventListener('click', startMatch);
     document.getElementById('btn-title').addEventListener('click', returnToTitle);
     pauseToTitleBtn.addEventListener('click', returnToTitle);
 
@@ -1753,7 +2092,6 @@
         muteBtn.textContent = isMuted ? '🔇 OFF' : '🔊 ON';
     });
 
-    // ループ開始
     window.onload = () => {
         loop();
     };
