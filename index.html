@@ -135,24 +135,26 @@
 
         /* 操作ガイド（タイトル画面内） */
         .controls-guide {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 12px;
-            padding: 1.2rem 1.8rem;
-            max-width: 780px;
+            padding: 1.2rem 2rem;
+            max-width: 520px;
             width: 90%;
-            font-size: 0.88rem;
-            line-height: 1.6;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            text-align: center;
         }
 
         .guide-col h3 {
-            font-size: 1rem;
+            font-size: 1.05rem;
             margin-bottom: 0.4rem;
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 0.4rem;
         }
 
@@ -356,8 +358,8 @@
 
     <!-- 左上の簡易キーガイド -->
     <div id="mini-guide" class="hidden">
-        <div><span class="p1-text">1P</span>: WASD移動 / F攻撃 / G必殺 / Hシールド</div>
-        <div id="mini-guide-p2"><span class="p2-text">2P</span>: 矢印移動 / L攻撃 / K・;必殺 / I・'シールド</div>
+        <div><span class="p1-text">←→</span> 移動 / <span class="p1-text">↓</span> 急降下・すり抜け</div>
+        <div><span class="p1-text">W</span> ジャンプ / <span class="p1-text">D</span> 攻撃 / <span class="p1-text">A</span> シールド / <span class="p1-text">S</span> 必殺技</div>
     </div>
 
     <!-- 右上のコントロールボタン -->
@@ -393,27 +395,18 @@
     <!-- タイトル画面オーバーレイ -->
     <div id="title-screen" class="overlay">
         <div class="title-logo">STAR BRAWL</div>
-        <div class="title-sub">2D 対戦アクション - 大乱闘バトル</div>
+        <div class="title-sub">1P vs CPU - 大乱闘バトル</div>
 
         <div class="btn-group">
-            <button id="btn-mode-cpu" class="btn btn-primary">1P vs CPU</button>
-            <button id="btn-mode-2p" class="btn btn-secondary">2P 対戦</button>
+            <button id="btn-start-battle" class="btn btn-primary">START BATTLE</button>
         </div>
 
         <div class="controls-guide">
             <div class="guide-col">
-                <h3 class="p1-text">● 1P: ブレイズ（青）</h3>
-                <div>移動: <span class="key">A</span> <span class="key">D</span> ／ ジャンプ: <span class="key">W</span>（2段可）</div>
-                <div>急降下・すり抜け: <span class="key">S</span></div>
-                <div>通常攻撃: <span class="key">F</span>（横・上キーと組合せ可）</div>
-                <div>必殺技（弾）: <span class="key">G</span> ／ シールド: <span class="key">H</span></div>
-            </div>
-            <div class="guide-col">
-                <h3 class="p2-text">● 2P: ノヴァ（赤）</h3>
-                <div>移動: <span class="key">←</span> <span class="key">→</span> ／ ジャンプ: <span class="key">↑</span>（2段可）</div>
-                <div>急降下・すり抜け: <span class="key">↓</span></div>
-                <div>通常攻撃: <span class="key">L</span>（横・上キーと組合せ可）</div>
-                <div>必殺技（弾）: <span class="key">K</span> / <span class="key">;</span> ／ シールド: <span class="key">I</span> / <span class="key">'</span></div>
+                <h3 class="p1-text">● 1P 操作方法（ブレイズ）</h3>
+                <div>移動（向き変更）: <span class="key">←</span> <span class="key">→</span> ／ 急降下・すり抜け: <span class="key">↓</span></div>
+                <div>ジャンプ（2段可）: <span class="key">W</span> ／ シールド: <span class="key">A</span></div>
+                <div>通常攻撃: <span class="key">D</span> ／ 必殺技（弾）: <span class="key">S</span></div>
             </div>
         </div>
     </div>
@@ -1409,8 +1402,7 @@
         p1.resetAll(1);
         p2.resetAll(-1);
 
-        tagP2El.textContent = mode === 'cpu' ? 'CPU' : '2P';
-        miniGuideP2.classList.toggle('hidden', mode === 'cpu');
+        tagP2El.textContent = 'CPU';
 
         titleScreen.classList.add('hidden');
         resultScreen.classList.add('hidden');
@@ -1598,31 +1590,20 @@
             if (gameState.hitstop > 0) {
                 gameState.hitstop--;
             } else {
-                // 1P 入力
+                // 1P 入力（矢印キー移動 / Wジャンプ / D攻撃 / Aシールド / S必殺技）
                 const p1Input = {
-                    left: !!keys['KeyA'],
-                    right: !!keys['KeyD'],
-                    up: !!keys['KeyW'],
-                    down: !!keys['KeyS'],
+                    left: !!keys['ArrowLeft'],
+                    right: !!keys['ArrowRight'],
+                    up: !!keys['ArrowUp'],
+                    down: !!keys['ArrowDown'],
                     jumpPressed: !!justPressed['KeyW'],
-                    attackPressed: !!justPressed['KeyF'],
-                    specialPressed: !!justPressed['KeyG'],
-                    shield: !!keys['KeyH']
+                    attackPressed: !!justPressed['KeyD'],
+                    specialPressed: !!justPressed['KeyS'],
+                    shield: !!keys['KeyA']
                 };
 
-                // 2P / CPU 入力
-                const p2Input = gameState.mode === 'cpu'
-                    ? getCpuInput(p2, p1)
-                    : {
-                        left: !!keys['ArrowLeft'],
-                        right: !!keys['ArrowRight'],
-                        up: !!keys['ArrowUp'],
-                        down: !!keys['ArrowDown'],
-                        jumpPressed: !!justPressed['ArrowUp'],
-                        attackPressed: !!justPressed['KeyL'],
-                        specialPressed: !!(justPressed['KeyK'] || justPressed['Semicolon']),
-                        shield: !!(keys['KeyI'] || keys['Quote'])
-                    };
+                // CPU 入力
+                const p2Input = getCpuInput(p2, p1);
 
                 p1.update(p1Input, p2);
                 p2.update(p2Input, p1);
@@ -1761,9 +1742,8 @@
     // =========================================================================
     // 11. イベントリスナー登録
     // =========================================================================
-    document.getElementById('btn-mode-cpu').addEventListener('click', () => startMatch('cpu'));
-    document.getElementById('btn-mode-2p').addEventListener('click', () => startMatch('2p'));
-    document.getElementById('btn-rematch').addEventListener('click', () => startMatch(gameState.mode));
+    document.getElementById('btn-start-battle').addEventListener('click', () => startMatch('cpu'));
+    document.getElementById('btn-rematch').addEventListener('click', () => startMatch('cpu'));
     document.getElementById('btn-title').addEventListener('click', returnToTitle);
     pauseToTitleBtn.addEventListener('click', returnToTitle);
 
