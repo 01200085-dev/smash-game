@@ -25,7 +25,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 24px;
+      padding: 20px;
     }
     .header {
       text-align: center;
@@ -38,31 +38,35 @@
       color: #e2e8f0;
     }
     .header p {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: #94a3b8;
       margin-top: 4px;
     }
     .panel {
       pointer-events: auto;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       margin: 0 auto;
-      background: rgba(12, 17, 29, 0.78);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(12, 17, 29, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 16px;
       padding: 20px 24px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
     }
     .hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(16px);
-      position: absolute;
+      display: none !important;
+    }
+    .steps-list {
+      text-align: left;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin: 12px 0 16px;
+      padding-left: 18px;
+      line-height: 1.65;
     }
     .progress {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: #38bdf8;
       letter-spacing: 0.1em;
       margin-bottom: 8px;
@@ -71,7 +75,7 @@
     .question {
       font-size: 1.05rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       line-height: 1.5;
     }
     .options {
@@ -79,38 +83,32 @@
       gap: 10px;
     }
     button.opt-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #f1f5f9;
       padding: 12px 14px;
       border-radius: 10px;
       font-size: 0.92rem;
       text-align: left;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background 0.15s, border-color 0.15s;
     }
-    button.opt-btn:hover {
-      background: rgba(56, 189, 248, 0.18);
+    button.opt-btn:hover, button.opt-btn:active {
+      background: rgba(56, 189, 248, 0.25);
       border-color: #38bdf8;
-      transform: translateX(4px);
     }
     .btn-primary {
       display: inline-block;
-      margin-top: 14px;
+      margin-top: 12px;
       background: linear-gradient(135deg, #0ea5e9, #6366f1);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 11px 22px;
-      font-size: 0.95rem;
+      padding: 12px 26px;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       letter-spacing: 0.05em;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
     }
     .result-badge {
       display: inline-block;
@@ -119,7 +117,6 @@
       border-radius: 999px;
       margin-bottom: 8px;
       font-weight: 700;
-      letter-spacing: 0.08em;
     }
     .result-title {
       font-size: 1.65rem;
@@ -129,7 +126,7 @@
     .result-effect {
       font-size: 0.88rem;
       color: #cbd5e1;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       padding-left: 10px;
       border-left: 3px solid #38bdf8;
     }
@@ -139,13 +136,8 @@
       line-height: 1.6;
     }
     .center-text { text-align: center; }
-    .hint {
-      text-align: center;
-      font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.4);
-      margin-top: 8px;
-    }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <div id="canvas-container"></div>
@@ -153,23 +145,25 @@
   <div id="ui-layer">
     <div class="header">
       <h1>水見式 3D 念能力診断</h1>
-      <p>ドラッグで視点を回転・スクロールでズーム</p>
+      <p>ドラッグでグラスを回転できます</p>
     </div>
 
-    <!-- スタート画面 -->
     <div id="start-panel" class="panel center-text">
-      <div class="question">グラスに手をかざし、練（レン）を発動するイメージで<br>6つの質問に直感で答えてください。</div>
+      <div class="question">水見式（みずみしき）の手順</div>
+      <ul class="steps-list">
+        <li><strong>グラスの用意：</strong>水をなみなみと注いだグラスを用意し、水面に葉っぱを1枚浮かべます。</li>
+        <li><strong>オーラを込める：</strong>グラスの両側に手をかざし、「練（レン）」を使ってオーラを流し込みます。</li>
+        <li><strong>変化の観察：</strong>グラスの水や葉に起きた変化から、自分の念系統を特定します。</li>
+      </ul>
       <button class="btn-primary" id="start-btn">診断をはじめる</button>
     </div>
 
-    <!-- 質問画面 -->
     <div id="quiz-panel" class="panel hidden">
       <div class="progress" id="progress-text">Q1 / 6</div>
       <div class="question" id="question-text"></div>
       <div class="options" id="options-container"></div>
     </div>
 
-    <!-- 結果画面 -->
     <div id="result-panel" class="panel hidden">
       <span class="result-badge" id="result-badge">水見式の結果</span>
       <div class="result-title" id="result-title"></div>
@@ -181,20 +175,7 @@
     </div>
   </div>
 
-  <!-- Three.js & OrbitControls (ESM) -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
+  <script>
     // -----------------------------------------
     // 1. 念能力データ & 質問
     // -----------------------------------------
@@ -204,45 +185,7 @@
         badge: 'ENHANCER',
         color: 0x38bdf8,
         cssColor: '#38bdf8',
-        effect: '水見式の変化：水の量が増え、グラスから溢れ出す',
-        desc: '単純で一途な性格。迷いが少なく、まっすぐ目標に向かって突き進むタイプです。圧倒的なパワーと回復力、基礎能力の高さが強み。'
+        effect: '起きる変化：水の量が増える（溢れる）',
+        desc: '主な能力の特徴：物や肉体の働き・強さを高める。'
       },
       transmuter: {
-        name: '変化系（へんかけい）',
-        badge: 'TRANSMUTER',
-        color: 0xc084fc,
-        cssColor: '#c084fc',
-        effect: '水見式の変化：水の質（味・性質）が変わり、淡い紫の光を帯びる',
-        desc: '気まぐれでマイペース、少し嘘つきな一面も。自分の本音をあまり見せず、ひらめきと柔軟な発想で相手を翻弄するタイプです。'
-      },
-      emitter: {
-        name: '放出系（ほうしゅつけい）',
-        badge: 'EMITTER',
-        color: 0xfb923c,
-        cssColor: '#fb923c',
-        effect: '水見式の変化：水の色が鮮やかに変わり、エネルギーの波紋を放つ',
-        desc: '短気で大雑把、でも情に厚く切り替えが早い性格。離れた場所へエネルギーを飛ばすように、行動力と瞬発力が抜群です。'
-      },
-      conjurer: {
-        name: '具現化系（ぐげんかけい）',
-        badge: 'CONJURER',
-        color: 0x94a3b8,
-        cssColor: '#cbd5e1',
-        effect: '水見式の変化：水の中に結晶のような不純物が具現化する',
-        desc: '神経質で慎重派、物事を論理的かつ細かく観察するタイプ。リスクをしっかり計算し、ルールや条件を活かして戦うのが得意です。'
-      },
-      manipulator: {
-        name: '操作系（そうさけい）',
-        badge: 'MANIPULATOR',
-        color: 0x4ade80,
-        cssColor: '#4ade80',
-        effect: '水見式の変化：水面の葉っぱが独りでに激しく動き回る',
-        desc: '理屈屋で自分のペースを崩さない性格。大切なものや仲間を守ろうとする意識が強く、状況全体をコントロールすることを好みます。'
-      },
-      specialist: {
-        name: '特質系（とくしつけい）',
-        badge: 'SPECIALIST',
-        color: 0xfacc15,
-        cssColor: '#facc15',
-        effect: '水見式の変化：葉っぱが砕け散り、金色の光の粒子が立ち昇る',
-        desc: '個人主義者でカリスマ性があり、周囲を惹きつける不思議な魅力の持ち主。既存の
