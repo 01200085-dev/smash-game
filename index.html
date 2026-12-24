@@ -1,389 +1,519 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HUNTER×HUNTER 念能力バトル</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D水見式 念能力診断</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 20px;
-      background-color: #121212;
-      color: #f0f0f0;
-      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      box-sizing: border-box;
-    }
-    #game-container {
-      width: 100%;
-      max-width: 600px;
-      background: #1e1e24;
-      border: 3px solid #2b9348;
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 0 25px rgba(43, 147, 72, 0.3);
-    }
-    h1 {
-      text-align: center;
-      margin: 0 0 15px 0;
-      font-size: 24px;
-      color: #55a630;
-      letter-spacing: 2px;
-      border-bottom: 1px solid #333;
-      padding-bottom: 10px;
-    }
-    .status-box {
-      background: #2b2b36;
-      border-radius: 8px;
-      padding: 12px 15px;
-      margin-bottom: 15px;
-      border-left: 5px solid #e63946;
-    }
-    .status-box.player {
-      border-left-color: #2b9348;
-    }
-    .name-row {
-      display: flex;
-      justify-content: space-between;
-      font-weight: bold;
-      font-size: 18px;
-      margin-bottom: 8px;
-    }
-    .bar-container {
-      background: #111;
-      height: 16px;
-      border-radius: 8px;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: #0d1117;
+      color: #f0f6fc;
       overflow: hidden;
-      margin-bottom: 6px;
-      position: relative;
-    }
-    .bar {
-      height: 100%;
-      transition: width 0.3s ease;
-    }
-    .hp-bar { background: #e63946; }
-    .player .hp-bar { background: #2b9348; }
-    .aura-bar { background: #48cae4; }
-    .bar-text {
-      position: absolute;
-      width: 100%;
-      text-align: center;
-      font-size: 11px;
-      line-height: 16px;
-      top: 0;
-      color: #fff;
-      text-shadow: 1px 1px 2px #000;
-    }
-    #log {
-      background: #0d0d11;
-      border: 1px solid #444;
-      border-radius: 6px;
-      height: 130px;
-      padding: 10px;
-      overflow-y: auto;
-      font-size: 14px;
-      line-height: 1.6;
-      margin-bottom: 15px;
-    }
-    .log-entry { margin-bottom: 4px; }
-    .log-player { color: #80ed99; }
-    .log-enemy { color: #ff758f; }
-    .log-sys { color: #ffd166; }
-    #commands {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    button {
-      padding: 12px 10px;
-      font-size: 15px;
-      font-weight: bold;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      color: #fff;
-      background: #3a3a4a;
-      transition: transform 0.1s, background 0.2s;
+      height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
     }
-    button span {
-      font-size: 11px;
-      font-weight: normal;
-      color: #ccc;
-      margin-top: 3px;
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
     }
-    button:hover:not(:disabled) {
-      background: #525268;
-      transform: translateY(-2px);
+    .ui-overlay {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 20px;
     }
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .header {
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     }
-    .btn-attack { background: #c1121f; }
-    .btn-attack:hover:not(:disabled) { background: #e63946; }
-    .btn-ren { background: #0077b6; }
-    .btn-ren:hover:not(:disabled) { background: #0096c7; }
-    .btn-ten { background: #2b9348; }
-    .btn-ten:hover:not(:disabled) { background: #55a630; }
-    .btn-vow { background: #7209b7; }
-    .btn-vow:hover:not(:disabled) { background: #9d4edd; }
-    #restart-btn {
+    .header h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      color: #58a6ff;
+    }
+    .header p {
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-top: 4px;
+    }
+    .panel {
+      pointer-events: auto;
+      background: rgba(22, 27, 34, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 440px;
       width: 100%;
-      margin-top: 10px;
-      background: #ffb703;
-      color: #000;
+      margin: 0 auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #58a6ff;
+    }
+    button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: #238636;
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    button:hover {
+      background: #2ea043;
+    }
+    #result-box {
+      margin-top: 14px;
       display: none;
+      border-top: 1px solid #30363d;
+      padding-top: 12px;
+      animation: fadeIn 0.4s ease;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      background: #1f6feb;
+      color: #fff;
+    }
+    .result-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .result-desc {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #c9d1d9;
+      margin-bottom: 8px;
+    }
+    .ability-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+    .ability-box strong {
+      color: #79c0ff;
+      display: block;
+      margin-bottom: 4px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
+  <div id="canvas-container"></div>
 
-<div id="game-container">
-  <h1>HUNTER×HUNTER 念バトル</h1>
+  <div class="ui-overlay">
+    <div class="header">
+      <h1>水見式 念能力診断 3D</h1>
+      <p>名前を入力してグラスにオーラを込めよう（ドラッグで視点回転）</p>
+    </div>
 
-  <!-- 敵ステータス -->
-  <div class="status-box">
-    <div class="name-row">
-      <span>ヒソカ (変化系)</span>
-      <span id="enemy-state" style="color: #ffd166; font-size: 14px;"></span>
-    </div>
-    <div class="bar-container">
-      <div id="enemy-hp-bar" class="bar hp-bar" style="width: 100%;"></div>
-      <div id="enemy-hp-text" class="bar-text">HP: 150 / 150</div>
-    </div>
-  </div>
+    <div class="panel">
+      <div class="input-group">
+        <input type="text" id="name-input" placeholder="名前を入力（例：ゴン）" maxlength="20" />
+        <button id="diagnose-btn">練（レン）！</button>
+      </div>
 
-  <!-- バトルログ -->
-  <div id="log"></div>
-
-  <!-- プレイヤーステータス -->
-  <div class="status-box player">
-    <div class="name-row">
-      <span>ゴン (強化系)</span>
-      <span id="player-state" style="color: #c77dff; font-size: 14px;"></span>
-    </div>
-    <div class="bar-container">
-      <div id="player-hp-bar" class="bar hp-bar" style="width: 100%;"></div>
-      <div id="player-hp-text" class="bar-text">HP: 100 / 100</div>
-    </div>
-    <div class="bar-container">
-      <div id="player-aura-bar" class="bar aura-bar" style="width: 100%;"></div>
-      <div id="player-aura-text" class="bar-text">オーラ: 50 / 100</div>
+      <div id="result-box">
+        <span class="badge" id="nen-type-badge">系統</span>
+        <div class="result-title" id="nen-phenomenon">水見式の変化</div>
+        <p class="result-desc" id="nen-desc"></p>
+        <div class="ability-box">
+          <strong id="ability-name">発（必殺技）：</strong>
+          <span id="ability-detail"></span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- コマンドボタン -->
-  <div id="commands">
-    <button class="btn-attack" onclick="playerAction('goo')">
-      ジャジャン拳・グー
-      <span>消費オーラ: 20 / 強攻撃</span>
-    </button>
-    <button class="btn-attack" style="background: #b5651d;" onclick="playerAction('paa')">
-      ジャジャン拳・パー
-      <span>消費オーラ: 15 / 安定攻撃</span>
-    </button>
-    <button class="btn-ren" onclick="playerAction('ren')">
-      練 (れん)
-      <span>オーラ+35回復</span>
-    </button>
-    <button class="btn-ten" onclick="playerAction('ten')">
-      纏 (てん)
-      <span>次の被ダメ70%軽減 + オーラ10</span>
-    </button>
-    <button class="btn-vow" style="grid-column: span 2;" onclick="playerAction('vow')">
-      制約と誓約
-      <span>HPを20消費し、次の攻撃威力を2倍にする</span>
-    </button>
-  </div>
-
-  <button id="restart-btn" onclick="initGame()">もう一度戦う</button>
-</div>
-
-<script>
-  let player, enemy, isProcessing;
-
-  const logEl = document.getElementById('log');
-  const commandsEl = document.getElementById('commands');
-  const restartBtn = document.getElementById('restart-btn');
-
-  function initGame() {
-    player = {
-      hp: 100, maxHp: 100,
-      aura: 50, maxAura: 100,
-      isDefending: false,
-      vowActive: false
-    };
-    enemy = {
-      hp: 150, maxHp: 150,
-      isCharging: false
-    };
-    isProcessing = false;
-    logEl.innerHTML = '';
-    commandsEl.style.display = 'grid';
-    restartBtn.style.display = 'none';
-    setButtonsDisabled(false);
-    addLog('ヒソカが現れた！「さあ、踊ろうか♠」', 'log-sys');
-    updateUI();
-  }
-
-  function addLog(text, className = '') {
-    const div = document.createElement('div');
-    div.className = `log-entry ${className}`;
-    div.textContent = text;
-    logEl.appendChild(div);
-    logEl.scrollTop = logEl.scrollHeight;
-  }
-
-  function updateUI() {
-    // 敵
-    document.getElementById('enemy-hp-bar').style.width = `${Math.max(0, (enemy.hp / enemy.maxHp) * 100)}%`;
-    document.getElementById('enemy-hp-text').textContent = `HP: ${Math.max(0, enemy.hp)} / ${enemy.maxHp}`;
-    document.getElementById('enemy-state').textContent = enemy.isCharging ? '⚠ 強烈なオーラを放っている！' : '';
-
-    // プレイヤー
-    document.getElementById('player-hp-bar').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
-    document.getElementById('player-hp-text').textContent = `HP: ${Math.max(0, player.hp)} / ${player.maxHp}`;
-    document.getElementById('player-aura-bar').style.width = `${Math.max(0, (player.aura / player.maxAura) * 100)}%`;
-    document.getElementById('player-aura-text').textContent = `オーラ: ${player.aura} / ${player.maxAura}`;
-    
-    let states = [];
-    if (player.vowActive) states.push('誓約中(攻撃2倍)');
-    if (player.isDefending) states.push('纏(防御)');
-    document.getElementById('player-state').textContent = states.join(' / ');
-  }
-
-  function setButtonsDisabled(disabled) {
-    const buttons = commandsEl.querySelectorAll('button');
-    buttons.forEach(btn => btn.disabled = disabled);
-  }
-
-  function playerAction(action) {
-    if (isProcessing) return;
-    player.isDefending = false;
-
-    if (action === 'goo') {
-      if (player.aura < 20) {
-        addLog('オーラが足りない！「練」でオーラを溜めろ！', 'log-sys');
-        return;
-      }
-      player.aura -= 20;
-      let dmg = Math.floor(Math.random() * 11) + 28; // 28〜38
-      if (player.vowActive) {
-        dmg *= 2;
-        player.vowActive = false;
-        addLog(`誓約の力で威力が跳ね上がる！`, 'log-sys');
-      }
-      enemy.hp -= dmg;
-      addLog(`ゴンの「ジャジャン拳・グー」！ ヒソカに ${dmg} のダメージ！`, 'log-player');
-    } 
-    else if (action === 'paa') {
-      if (player.aura < 15) {
-        addLog('オーラが足りない！「練」でオーラを溜めろ！', 'log-sys');
-        return;
-      }
-      player.aura -= 15;
-      let dmg = Math.floor(Math.random() * 6) + 18; // 18〜23
-      if (player.vowActive) {
-        dmg *= 2;
-        player.vowActive = false;
-        addLog(`誓約の力で威力が跳ね上がる！`, 'log-sys');
-      }
-      enemy.hp -= dmg;
-      addLog(`ゴンの「ジャジャン拳・パー」！ ヒソカに ${dmg} のダメージ！`, 'log-player');
-    } 
-    else if (action === 'ren') {
-      const recover = 35;
-      player.aura = Math.min(player.maxAura, player.aura + recover);
-      addLog(`ゴンは「練」でオーラを高めた！ オーラが ${recover} 回復！`, 'log-player');
-    } 
-    else if (action === 'ten') {
-      player.isDefending = true;
-      player.aura = Math.min(player.maxAura, player.aura + 10);
-      addLog(`ゴンは「纏」で全身にオーラを留め、防御を固めた！`, 'log-player');
-    } 
-    else if (action === 'vow') {
-      if (player.hp <= 20) {
-        addLog('HPが低すぎて誓約を結べない！', 'log-sys');
-        return;
-      }
-      if (player.vowActive) {
-        addLog('すでに制約と誓約が発動している！', 'log-sys');
-        return;
-      }
-      player.hp -= 20;
-      player.vowActive = true;
-      addLog(`「これでいい…ありったけを…」HPを20削り、次の攻撃力が2倍になった！`, 'log-sys');
-    }
-
-    updateUI();
-    if (checkGameOver()) return;
-
-    isProcessing = true;
-    setButtonsDisabled(true);
-    setTimeout(enemyTurn, 1000);
-  }
-
-  function enemyTurn() {
-    if (enemy.isCharging) {
-      let dmg = 45;
-      if (player.isDefending) {
-        dmg = Math.floor(dmg * 0.3);
-        addLog(`ヒソカの「バンジーガム」強襲！「纏」で防ぎきり ${dmg} のダメージ！`, 'log-enemy');
-      } else {
-        addLog(`ヒソカの「バンジーガム」強襲！ゴンに ${dmg} の大ダメージ！`, 'log-enemy');
-      }
-      player.hp -= dmg;
-      enemy.isCharging = false;
-    } else {
-      const rand = Math.random();
-      if (rand < 0.3) {
-        enemy.isCharging = true;
-        addLog(`ヒソカが不敵に笑い、トランプを構えてオーラを溜めている…！`, 'log-enemy');
-      } else {
-        let dmg = Math.floor(Math.random() * 8) + 12; // 12〜19
-        if (player.isDefending) {
-          dmg = Math.floor(dmg * 0.3);
-          addLog(`ヒソカのトランプ攻撃！「纏」で防いで ${dmg} のダメージ！`, 'log-enemy');
-        } else {
-          addLog(`ヒソカのトランプ攻撃！ゴンに ${dmg} のダメージ！`, 'log-enemy');
-        }
-        player.hp -= dmg;
+  <!-- Three.js & OrbitControls (CDN) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
       }
     }
+  </script>
 
-    updateUI();
-    if (!checkGameOver()) {
-      isProcessing = false;
-      setButtonsDisabled(false);
-    }
-  }
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-  function checkGameOver() {
-    if (enemy.hp <= 0) {
-      addLog('ヒソカを倒した！ゴンの勝利！！', 'log-sys');
-      endGame();
-      return true;
-    }
-    if (player.hp <= 0) {
-      addLog('ゴンは力尽きた…ゲームオーバー。', 'log-enemy');
-      endGame();
-      return true;
-    }
-    return false;
-  }
+    // --- 念系統データ ---
+    const NEN_TYPES = [
+      {
+        type: '強化系',
+        color: '#2ea043',
+        phenomenon: '水の量が溢れ出した！',
+        desc: '単純で一途な性格。物や肉体の働き・強さを極限まで高める王道の能力者。',
+        waterColor: 0x38bdf8,
+        auraColor: 0x4ade80,
+        skills: [
+          '【超硬拳（フルインパクト）】拳に全オーラを集中させ、あらゆる装甲を粉砕する一撃。',
+          '【自己再生（リペア・ボディ）】自然治癒力を極限まで高め、戦闘中の傷を即座に塞ぐ。',
+          '【剛脚烈風（ソニックステップ）】脚力を強化し、音速の踏み込みから竜巻を発生させる。'
+        ]
+      },
+      {
+        type: '変化系',
+        color: '#a371f7',
+        phenomenon: '水の色と味が変化した！',
+        desc: '気まぐれで嘘つきな一面を持つ。オーラの性質そのものを別の物質やエネルギーに変える。',
+        waterColor: 0xc084fc,
+        auraColor: 0xd8b4fe,
+        skills: [
+          '【紫電の鎖（プラズマ・ウェブ）】オーラに高圧電流と磁力の性質を与え、周囲の敵を拘束・感電させる。',
+          '【絶対零度（フロスト・ミスト）】オーラを極低温の霧に変化させ、触れた空間ごと凍結させる。',
+          '【粘着弾性体（スライム・コート）】全身のオーラを衝撃吸収ジェルに変え、物理攻撃を無効化する。'
+        ]
+      },
+      {
+        type: '放出系',
+        color: '#388bfd',
+        phenomenon: '水面が激しく波打ち発光した！',
+        desc: '大雑把で短気だが情に厚い。オーラを体から切り離して飛ばし、遠距離でも威力を維持できる。',
+        waterColor: 0x60a5fa,
+        auraColor: 0x93c5fd,
+        skills: [
+          '【念弾連射（オーラ・ガトリング）】指先から高密度のオーラ弾を秒間20発射出する。',
+          '【空間転移門（ワープ・ゲート）】マーキングした場所へ瞬時にオーラや物体を飛ばす。',
+          '【追尾光球（ホーミング・オーブ）】ターゲットのオーラを記憶し、命中するまで追跡する光弾を放つ。'
+        ]
+      },
+      {
+        type: '操作系',
+        color: '#8b949e',
+        phenomenon: '水面の葉が激しく動き回った！',
+        desc: '理屈屋でマイペース。愛用の道具や周囲の物体、あるいは生物にオーラを流し込んで自在に操る。',
+        waterColor: 0x38bdf8,
+        auraColor: 0x94a3b8,
+        skills: [
+          '【千本針の舞（ニードル・ダンサー）】無数の金属針にオーラを込め、意思のままに全方位から襲わせる。',
+          '【重力支配（グラビティ・オーダー）】触れた物体の重さだけを自由に増減させて操る。',
+          '【影縫い人形（シャドウ・パペット）】相手の影に針を刺すことで、数秒間だけ動きを完全に制御する。'
+        ]
+      },
+      {
+        type: '具現化系',
+        color: '#d29922',
+        phenomenon: '水の中に不純物（結晶）が現れた！',
+        desc: '神経質で用心深い完璧主義者。イメージした武器や特殊なルールを持つアイテムを物質化する。',
+        waterColor: 0x7dd3fc,
+        auraColor: 0xfacc15,
+        skills: [
+          '【審判の天秤（ジャッジ・スケール）】条件を満たすと相手の能力を1つだけ封印する特殊な天秤を具現化する。',
+          '【次元収納庫（ポケット・ルーム）】誰にも侵入できない異空間の部屋へ続く扉を壁に具現化する。',
+          '【魔剣・絶影（ファントム・ブレード）】斬った相手のオーラを吸収して切れ味が増す黒刀を具現化する。'
+        ]
+      },
+      {
+        type: '特質系',
+        color: '#f85149',
+        phenomenon: '水が蒸発し、葉が黄金に輝いた！',
+        desc: '個人主義でカリスマ性を持つ。他の5系統には分類できない唯一無二の特殊能力を発揮する。',
+        waterColor: 0xfbbf24,
+        auraColor: 0xf87171,
+        skills: [
+          '【因果逆転（リバース・クロック）】直前3秒間に起きた出来事とダメージだけを巻き戻す。',
+          '【能力略奪の書（スキル・アーカイブ）】条件をクリアした相手の念能力をコピーして使用する。',
+          '【未来視の瞳（クロノ・アイ）】相手の1秒後の行動がオーラの残像として視える。'
+        ]
+      }
+    ];
 
-  function endGame() {
-    commandsEl.style.display = 'none';
-    restartBtn.style.display = 'block';
-  }
+    // --- Three.js 初期設定 ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0d1117, 0.04);
 
-  initGame();
-</script>
-</body>
-</html>
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 3.2, 6.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.2, 0);
+    controls.minDistance = 3;
+    controls.maxDistance = 12;
+
+    // ライティング
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    dirLight.position.set(4, 8, 5);
+    scene.add(dirLight);
+
+    const auraLight = new THREE.PointLight(0x38bdf8, 0, 8);
+    auraLight.position.set(0, 1.5, 0);
+    scene.add(auraLight);
+
+    // テーブル（台座）
+    const tableGeo = new THREE.CylinderGeometry(3.2, 3.5, 0.3, 48);
+    const tableMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.6, metalness: 0.2 });
+    const table = new THREE.Mesh(tableGeo, tableMat);
+    table.position.y = -0.15;
+    scene.add(table);
+
+    // グラス本体（透明円柱）
+    const glassRadius = 1.0;
+    const glassHeight = 2.4;
+    const glassGeo = new THREE.CylinderGeometry(glassRadius, glassRadius * 0.85, glassHeight, 32, 1, true);
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.1,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const glass = new THREE.Mesh(glassGeo, glassMat);
+    glass.position.y = glassHeight / 2;
+    scene.add(glass);
+
+    // グラスの底
+    const bottomGeo = new THREE.CylinderGeometry(glassRadius * 0.85, glassRadius * 0.85, 0.12, 32);
+    const bottomMesh = new THREE.Mesh(bottomGeo, glassMat);
+    bottomMesh.position.y = 0.06;
+    scene.add(bottomMesh);
+
+    // 水オブジェクト
+    const baseWaterHeight = 1.6;
+    const waterGeo = new THREE.CylinderGeometry(glassRadius * 0.94, glassRadius * 0.82, baseWaterHeight, 32);
+    waterGeo.translate(0, baseWaterHeight / 2, 0); // 底面基準でスケールできるようにする
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.15,
+      metalness: 0.1
+    });
+    const water = new THREE.Mesh(waterGeo, waterMat);
+    water.position.y = 0.12;
+    scene.add(water);
+
+    // 水面に浮かぶ葉っぱ
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, -0.35);
+    leafShape.quadraticCurveTo(0.25, 0, 0, 0.35);
+    leafShape.quadraticCurveTo(-0.25, 0, 0, -0.35);
+    const leafGeo = new THREE.ShapeGeometry(leafShape);
+    leafGeo.rotateX(-Math.PI / 2);
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, side: THREE.DoubleSide, roughness: 0.5 });
+コードは注意してご使用ください。
+const leaf = new THREE.Mesh(leafGeo, leafMat);
+leaf.position.set(0, 0.12 + baseWaterHeight + 0.01, 0);
+scene.add(leaf);
+// 具現化系用の不純物（結晶）グループ
+const crystals = new THREE.Group();
+const crystalGeo = new THREE.OctahedronGeometry(0.14, 0);
+const crystalMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xca8a04, roughness: 0.2 });
+for (let i = 0; i < 8; i++) {
+const c = new THREE.Mesh(crystalGeo, crystalMat);
+c.position.set((Math.random() - 0.5) * 1.1, 0.3 + Math.random() * 1.1, (Math.random() - 0.5) * 1.1);
+crystals.add(c);
+}
+crystals.visible = false;
+scene.add(crystals);
+// 溢れる水・オーラパーティクル
+const particleCount = 120;
+const particleGeo = new THREE.BufferGeometry();
+const particlePositions = new Float32Array(particleCount * 3);
+const particleVelocities = [];
+for (let i = 0; i < particleCount; i++) {
+particlePositions[i * 3] = 0;
+particlePositions[i * 3 + 1] = -10;
+particlePositions[i * 3 + 2] = 0;
+particleVelocities.push({ vx: 0, vy: 0, vz: 0, active: false });
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+const particleMat = new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.09, transparent: true, opacity: 0.85 });
+const particles = new THREE.Points(particleGeo, particleMat);
+scene.add(particles);
+// --- 診断ロジック & アニメーション状態 ---
+let currentType = null;
+let effectTimer = 0;
+let targetWaterScaleY = 1.0;
+function hashName(name) {
+let hash = 0;
+for (let i = 0; i < name.length; i++) {
+hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+}
+return hash;
+}
+function spawnParticle(isOverflow) {
+const pos = particleGeo.attributes.position.array;
+for (let i = 0; i < particleCount; i++) {
+if (!particleVelocities[i].active) {
+const angle = Math.random() * Math.PI * 2;
+if (isOverflow) {
+// グラスの縁から水が溢れる
+pos[i * 3] = Math.cos(angle) * glassRadius;
+pos[i * 3 + 1] = glassHeight;
+pos[i * 3 + 2] = Math.sin(angle) * glassRadius;
+particleVelocities[i] = {
+vx: Math.cos(angle) * (0.015 + Math.random() * 0.015),
+vy: -0.02 - Math.random() * 0.02,
+vz: Math.sin(angle) * (0.015 + Math.random() * 0.015),
+active: true
+};
+} else {
+// オーラが立ち昇る
+const r = Math.random() * 1.4;
+pos[i * 3] = Math.cos(angle) * r;
+pos[i * 3 + 1] = 0.1;
+pos[i * 3 + 2] = Math.sin(angle) * r;
+particleVelocities[i] = {
+vx: (Math.random() - 0.5) * 0.01,
+vy: 0.025 + Math.random() * 0.03,
+vz: (Math.random() - 0.5) * 0.01,
+active: true
+};
+}
+break;
+}
+}
+}
+function runDiagnosis() {
+const rawName = document.getElementById('name-input').value.trim();
+if (!rawName) return;
+const hash = hashName(rawName);
+const data = NEN_TYPES[hash % NEN_TYPES.length];
+const skill = data.skills[hash % data.skills.length];
+currentType = data.type;
+effectTimer = 0;
+// リセット
+targetWaterScaleY = 1.0;
+water.scale.set(1, 1, 1);
+waterMat.color.setHex(data.waterColor);
+leafMat.color.setHex(0x22c55e);
+leaf.position.set(0, 0.12 + baseWaterHeight + 0.01, 0);
+leaf.rotation.set(0, 0, 0);
+crystals.visible = false;
+auraLight.color.setHex(data.auraColor);
+auraLight.intensity = 3.5;
+particleMat.color.setHex(data.auraColor);
+// 系統別の3D変化設定
+if (data.type === '強化系') {
+targetWaterScaleY = 1.42; // グラス縁まで増えて溢れる
+particleMat.color.setHex(0x7dd3fc);
+} else if (data.type === '具現化系') {
+crystals.visible = true;
+} else if (data.type === '特質系') {
+targetWaterScaleY = 0.55; // 水が蒸発して減る
+leafMat.color.setHex(0xfacc15); // 葉が黄金に輝く
+}
+// UI更新
+const badge = document.getElementById('nen-type-badge');
+badge.textContent = ${rawName} の系統：【${data.type}】;
+badge.style.background = data.color;
+document.getElementById('nen-phenomenon').textContent = data.phenomenon;
+document.getElementById('nen-desc').textContent = data.desc;
+document.getElementById('ability-name').textContent = 発（オリジナル能力）：;
+document.getElementById('ability-detail').textContent = skill;
+const resultBox = document.getElementById('result-box');
+resultBox.style.display = 'none';
+void resultBox.offsetWidth; // リフローでアニメーション再発火
+resultBox.style.display = 'block';
+}
+document.getElementById('diagnose-btn').addEventListener('click', runDiagnosis);
+document.getElementById('name-input').addEventListener('keydown', (e) => {
+if (e.key === 'Enter') runDiagnosis();
+});
+// --- メインループ ---
+const clock = new THREE.Clock();
+function animate() {
+requestAnimationFrame(animate);
+const dt = clock.getDelta();
+effectTimer += dt;
+// 水位のスムーズ変化
+water.scale.y += (targetWaterScaleY - water.scale.y) * 0.06;
+const currentWaterTop = 0.12 + baseWaterHeight * water.scale.y;
+// 葉っぱの基本浮遊
+leaf.position.y = currentWaterTop + 0.01 + Math.sin(effectTimer * 3) * 0.015;
+// 系統ごとの固有アニメーション
+if (currentType === '強化系') {
+if (water.scale.y > 1.35 && Math.random() < 0.7) {
+spawnParticle(true);
+}
+} else if (currentType === '操作系') {
+leaf.position.x = Math.cos(effectTimer * 5) * 0.45;
+leaf.position.z = Math.sin(effectTimer * 5) * 0.45;
+leaf.rotation.y += 0.15;
+} else if (currentType === '放出系') {
+leaf.position.y += Math.sin(effectTimer * 18) * 0.04;
+if (Math.random() < 0.4) spawnParticle(false);
+} else if (currentType === '変化系') {
+if (Math.random() < 0.35) spawnParticle(false);
+} else if (currentType === '具現化系') {
+crystals.rotation.y += 0.02;
+} else if (currentType === '特質系') {
+leaf.rotation.y += 0.05;
+if (Math.random() < 0.5) spawnParticle(false);
+}
+// パーティクル更新
+const pos = particleGeo.attributes.position.array;
+for (let i = 0; i < particleCount; i++) {
+const v = particleVelocities[i];
+if (v.active) {
+pos[i * 3] += v.vx;
+pos[i * 3 + 1] += v.vy;
+pos[i * 3 + 2] += v.vz;
+if (pos[i * 3 + 1] < 0 || pos[i * 3 + 1] > 3.5) {
+v.active = false;
+pos[i * 3 + 1] = -10;
+}
+}
+}
+particleGeo.attributes.position.needsUpdate = true;
+controls.update();
+renderer.render(scene, camera);
+}
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+animate();
+
