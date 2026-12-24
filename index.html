@@ -1,1960 +1,389 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>消しピンバトルDX</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
-        }
-        body {
-            font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
-            background: radial-gradient(circle at 50% 30%, #3b281c 0%, #1c120c 100%);
-            color: #fff;
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        /* 学校の木目調コンテナ */
-        .wood-panel {
-            background: linear-gradient(135deg, #d6a46c 0%, #b98047 50%, #9e6632 100%);
-            border: 4px solid #5c3a1b;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.25);
-        }
-        .paper-card {
-            background: #fffdf7;
-            color: #2b1e16;
-            border: 3px solid #785334;
-            box-shadow: 0 6px 0 #5c3a1b;
-        }
-        .btn-3d {
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-            border: 3px solid rgba(0, 0, 0, 0.25);
-            text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35) !important;
-        }
-        .btn-3d:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            filter: grayscale(0.4);
-        }
-        @keyframes goldShimmer {
-            0% { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-        .gold-badge {
-            background: linear-gradient(90deg, #b8860b, #fff3a1, #ffd700, #fff3a1, #b8860b);
-            background-size: 200% auto;
-            animation: goldShimmer 2.5s linear infinite;
-            color: #4a3200;
-            text-shadow: none;
-        }
-        @keyframes popIn {
-            0% { transform: scale(0.75); opacity: 0; }
-            70% { transform: scale(1.05); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .pop-in {
-            animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-        #app {
-            width: 100vw;
-            height: 100vh;
-            max-width: 1120px;
-            max-height: 760px;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-        }
-        canvas {
-            display: block;
-            touch-action: none;
-        }
-        .custom-scroll::-webkit-scrollbar {
-            width: 8px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: #8c5a32;
-            border-radius: 999px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HUNTER×HUNTER 念能力バトル</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #121212;
+      color: #f0f0f0;
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    #game-container {
+      width: 100%;
+      max-width: 600px;
+      background: #1e1e24;
+      border: 3px solid #2b9348;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 25px rgba(43, 147, 72, 0.3);
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 15px 0;
+      font-size: 24px;
+      color: #55a630;
+      letter-spacing: 2px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 10px;
+    }
+    .status-box {
+      background: #2b2b36;
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border-left: 5px solid #e63946;
+    }
+    .status-box.player {
+      border-left-color: #2b9348;
+    }
+    .name-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .bar-container {
+      background: #111;
+      height: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      position: relative;
+    }
+    .bar {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    .hp-bar { background: #e63946; }
+    .player .hp-bar { background: #2b9348; }
+    .aura-bar { background: #48cae4; }
+    .bar-text {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      line-height: 16px;
+      top: 0;
+      color: #fff;
+      text-shadow: 1px 1px 2px #000;
+    }
+    #log {
+      background: #0d0d11;
+      border: 1px solid #444;
+      border-radius: 6px;
+      height: 130px;
+      padding: 10px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    .log-entry { margin-bottom: 4px; }
+    .log-player { color: #80ed99; }
+    .log-enemy { color: #ff758f; }
+    .log-sys { color: #ffd166; }
+    #commands {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      padding: 12px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      background: #3a3a4a;
+      transition: transform 0.1s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    button span {
+      font-size: 11px;
+      font-weight: normal;
+      color: #ccc;
+      margin-top: 3px;
+    }
+    button:hover:not(:disabled) {
+      background: #525268;
+      transform: translateY(-2px);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-attack { background: #c1121f; }
+    .btn-attack:hover:not(:disabled) { background: #e63946; }
+    .btn-ren { background: #0077b6; }
+    .btn-ren:hover:not(:disabled) { background: #0096c7; }
+    .btn-ten { background: #2b9348; }
+    .btn-ten:hover:not(:disabled) { background: #55a630; }
+    .btn-vow { background: #7209b7; }
+    .btn-vow:hover:not(:disabled) { background: #9d4edd; }
+    #restart-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: #ffb703;
+      color: #000;
+      display: none;
+    }
+  </style>
 </head>
 <body>
 
-<div id="app" class="p-2 sm:p-4">
-    <!-- ==================== トップメニュー画面 ==================== -->
-    <section id="screen-menu" class="flex-1 flex flex-col items-center justify-between wood-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
-        <!-- ヘッダー（コイン＆サウンド） -->
-        <div class="w-full flex items-center justify-between gap-2 z-10">
-            <div class="flex items-center gap-2 bg-amber-950/85 border-2 border-amber-400 rounded-full px-4 py-1.5 shadow-lg">
-                <span class="text-xl">🪙</span>
-                <span class="font-black text-amber-300 text-lg sm:text-xl tabular-nums" id="menu-coins">500</span>
-                <span class="text-xs font-bold text-amber-100">コイン</span>
-            </div>
-            <button id="btn-mute" class="bg-amber-950/80 hover:bg-amber-900 border-2 border-amber-200/50 rounded-full px-3 py-1.5 text-sm font-bold shadow">
-                🔊 SE: ON
-            </button>
-        </div>
+<div id="game-container">
+  <h1>HUNTER×HUNTER 念バトル</h1>
 
-        <!-- タイトル＆マイ消しゴムプレビュー -->
-        <div class="flex flex-col items-center text-center my-2 z-10">
-            <div class="inline-block bg-red-600 text-white text-xs font-black px-3 py-0.5 rounded-full border-2 border-white shadow mb-1 tracking-wider">
-                SCHOOL DESK 3D BATTLE
-            </div>
-            <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white drop-shadow-[0_5px_0_#5c3a1b]">
-                消しピンバトル<span class="text-amber-300">DX</span>
-            </h1>
+  <!-- 敵ステータス -->
+  <div class="status-box">
+    <div class="name-row">
+      <span>ヒソカ (変化系)</span>
+      <span id="enemy-state" style="color: #ffd166; font-size: 14px;"></span>
+    </div>
+    <div class="bar-container">
+      <div id="enemy-hp-bar" class="bar hp-bar" style="width: 100%;"></div>
+      <div id="enemy-hp-text" class="bar-text">HP: 150 / 150</div>
+    </div>
+  </div>
 
-            <div class="mt-4 paper-card rounded-2xl px-6 py-3 flex flex-col sm:flex-row items-center gap-4">
-                <canvas id="menu-preview-canvas" width="140" height="84" class="rounded-lg bg-amber-50 border-2 border-amber-200"></canvas>
-                <div class="text-left text-xs sm:text-sm font-bold space-y-1">
-                    <div id="menu-equipped-text" class="text-amber-900 font-black">色: 白 / 柄: ストライプ</div>
-                    <div class="text-stone-600" id="menu-level-text">ステLv.1 / 指Lv.1</div>
-                    <div class="flex gap-2 text-[11px]">
-                        <span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded">スピン <b id="menu-stat-spin">4</b></span>
-                        <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">滑り <b id="menu-stat-slip">3</b></span>
-                        <span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded">重さ <b id="menu-stat-weight">3</b></span>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- バトルログ -->
+  <div id="log"></div>
 
-        <!-- 4大メニューボタン -->
-        <div class="w-full max-w-3xl grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 z-10 mb-1">
-            <button data-goto="match-select" class="btn-3d bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 rounded-2xl py-4 sm:py-5 px-3 shadow-[0_6px_0_#7f1d1d] flex flex-col items-center">
-                <span class="text-3xl mb-1">⚔️</span>
-                <span class="text-lg sm:text-xl font-black">試合</span>
-                <span class="text-[11px] font-bold text-rose-100 mt-0.5">3つのルールで対戦！</span>
-            </button>
-            <button data-goto="gacha" class="btn-3d bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 rounded-2xl py-4 sm:py-5 px-3 shadow-[0_6px_0_#92400e] flex flex-col items-center">
-                <span class="text-3xl mb-1">🎰</span>
-                <span class="text-lg sm:text-xl font-black">ガチャ</span>
-                <span class="text-[11px] font-bold text-amber-950 mt-0.5">1回200コイン！</span>
-            </button>
-            <button data-goto="training" class="btn-3d bg-gradient-to-b from-sky-500 to-sky-700 hover:from-sky-400 hover:to-sky-600 rounded-2xl py-4 sm:py-5 px-3 shadow-[0_6px_0_#0c4a6e] flex flex-col items-center">
-                <span class="text-3xl mb-1">💪</span>
-                <span class="text-lg sm:text-xl font-black">トレーニング</span>
-                <span class="text-[11px] font-bold text-sky-100 mt-0.5">能力＆指を強化</span>
-            </button>
-            <button data-goto="costume" class="btn-3d bg-gradient-to-b from-purple-500 to-purple-700 hover:from-purple-400 hover:to-purple-600 rounded-2xl py-4 sm:py-5 px-3 shadow-[0_6px_0_#581c87] flex flex-col items-center">
-                <span class="text-3xl mb-1">👕</span>
-                <span class="text-lg sm:text-xl font-black">コスチューム</span>
-                <span class="text-[11px] font-bold text-purple-100 mt-0.5">色・柄を着せ替え！</span>
-            </button>
-        </div>
-    </section>
+  <!-- プレイヤーステータス -->
+  <div class="status-box player">
+    <div class="name-row">
+      <span>ゴン (強化系)</span>
+      <span id="player-state" style="color: #c77dff; font-size: 14px;"></span>
+    </div>
+    <div class="bar-container">
+      <div id="player-hp-bar" class="bar hp-bar" style="width: 100%;"></div>
+      <div id="player-hp-text" class="bar-text">HP: 100 / 100</div>
+    </div>
+    <div class="bar-container">
+      <div id="player-aura-bar" class="bar aura-bar" style="width: 100%;"></div>
+      <div id="player-aura-text" class="bar-text">オーラ: 50 / 100</div>
+    </div>
+  </div>
 
-    <!-- ==================== 試合モード選択画面 ==================== -->
-    <section id="screen-match-select" class="hidden flex-1 flex flex-col wood-panel rounded-3xl p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-            <button data-goto="menu" class="btn-3d bg-stone-700 hover:bg-stone-600 rounded-xl px-4 py-2 font-black text-sm shadow-[0_4px_0_#292524]">
-                ← 戻る
-            </button>
-            <h2 class="text-2xl sm:text-3xl font-black drop-shadow-[0_3px_0_#5c3a1b]">試合モード選択</h2>
-            <div class="flex items-center gap-1.5 bg-amber-950/85 border-2 border-amber-400 rounded-full px-3 py-1">
-                <span>🪙</span>
-                <span class="font-black text-amber-300 tabular-nums" id="match-select-coins">500</span>
-            </div>
-        </div>
+  <!-- コマンドボタン -->
+  <div id="commands">
+    <button class="btn-attack" onclick="playerAction('goo')">
+      ジャジャン拳・グー
+      <span>消費オーラ: 20 / 強攻撃</span>
+    </button>
+    <button class="btn-attack" style="background: #b5651d;" onclick="playerAction('paa')">
+      ジャジャン拳・パー
+      <span>消費オーラ: 15 / 安定攻撃</span>
+    </button>
+    <button class="btn-ren" onclick="playerAction('ren')">
+      練 (れん)
+      <span>オーラ+35回復</span>
+    </button>
+    <button class="btn-ten" onclick="playerAction('ten')">
+      纏 (てん)
+      <span>次の被ダメ70%軽減 + オーラ10</span>
+    </button>
+    <button class="btn-vow" style="grid-column: span 2;" onclick="playerAction('vow')">
+      制約と誓約
+      <span>HPを20消費し、次の攻撃威力を2倍にする</span>
+    </button>
+  </div>
 
-        <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-            <!-- 個人戦（8人制） -->
-            <div class="paper-card rounded-2xl p-5 flex flex-col justify-between">
-                <div>
-                    <div class="text-center text-4xl mb-2">👑</div>
-                    <h3 class="text-xl font-black text-center text-rose-700 mb-1">個人戦（8人制）</h3>
-                    <p class="text-xs sm:text-sm font-bold text-stone-600 leading-relaxed mb-3">
-                        自分 vs 7人のCPU消しゴム！広い3Dの机の上で最後まで生き残れ！
-                    </p>
-                    <div class="bg-amber-50 border border-amber-300 rounded-xl p-2 text-xs font-bold text-amber-900 space-y-1">
-                        <div>🏆 勝利ボーナス: +100コイン</div>
-                        <div>💥 撃破ボーナス: +10コイン / 1人</div>
-                    </div>
-                </div>
-                <button data-start-mode="ffa" class="mt-4 btn-3d w-full bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white rounded-xl py-3 font-black text-lg shadow-[0_5px_0_#7f1d1d]">
-                    このルールで遊ぶ
-                </button>
-            </div>
-
-            <!-- チーム戦（3対3） -->
-            <div class="paper-card rounded-2xl p-5 flex flex-col justify-between">
-                <div>
-                    <div class="text-center text-4xl mb-2">🤝</div>
-                    <h3 class="text-xl font-black text-center text-sky-700 mb-1">チーム戦（3対3）</h3>
-                    <p class="text-xs sm:text-sm font-bold text-stone-600 leading-relaxed mb-3">
-                        青チーム（自分＋味方CPU2人）vs 赤チーム（敵CPU3人）！敵を全員落とせ！
-                    </p>
-                    <div class="bg-sky-50 border border-sky-300 rounded-xl p-2 text-xs font-bold text-sky-900 space-y-1">
-                        <div>🏆 勝利ボーナス: +100コイン</div>
-                        <div>💥 撃破ボーナス: +10コイン / 1人</div>
-                    </div>
-                </div>
-                <button data-start-mode="team" class="mt-4 btn-3d w-full bg-gradient-to-b from-sky-500 to-sky-700 hover:from-sky-400 hover:to-sky-600 text-white rounded-xl py-3 font-black text-lg shadow-[0_5px_0_#0c4a6e]">
-                    このルールで遊ぶ
-                </button>
-            </div>
-
-            <!-- ボス戦（1つのでかい消しゴムを5人で倒す） -->
-            <div class="paper-card rounded-2xl p-5 flex flex-col justify-between">
-                <div>
-                    <div class="text-center text-4xl mb-2">👹</div>
-                    <h3 class="text-xl font-black text-center text-purple-800 mb-1">ボス戦（5人 vs 巨体）</h3>
-                    <p class="text-xs sm:text-sm font-bold text-stone-600 leading-relaxed mb-3">
-                        1つのでかい消しゴムを5人で倒す！重くて強力だぞ！協力して落とせ！
-                    </p>
-                    <div class="bg-purple-50 border border-purple-300 rounded-xl p-2 text-xs font-bold text-purple-900 space-y-1">
-                        <div>🏆 勝利ボーナス: +100コイン</div>
-                        <div>💥 撃破ボーナス: +10コイン</div>
-                    </div>
-                </div>
-                <button data-start-mode="boss" class="mt-4 btn-3d w-full bg-gradient-to-b from-purple-600 to-purple-800 hover:from-purple-500 hover:to-purple-700 text-white rounded-xl py-3 font-black text-lg shadow-[0_5px_0_#4c1d95]">
-                    ボスに挑む！
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== ガチャ画面（装備変更は不可・コスチューム専用） ==================== -->
-    <section id="screen-gacha" class="hidden flex-1 flex flex-col wood-panel rounded-3xl p-4 sm:p-5 overflow-hidden">
-        <div class="flex items-center justify-between mb-3">
-            <button data-goto="menu" class="btn-3d bg-stone-700 hover:bg-stone-600 rounded-xl px-4 py-2 font-black text-sm shadow-[0_4px_0_#292524]">
-                ← 戻る
-            </button>
-            <h2 class="text-2xl sm:text-3xl font-black drop-shadow-[0_3px_0_#5c3a1b]">消しゴムガチャ</h2>
-            <div class="flex items-center gap-1.5 bg-amber-950/85 border-2 border-amber-400 rounded-full px-3 py-1">
-                <span>🪙</span>
-                <span class="font-black text-amber-300 tabular-nums" id="gacha-coins">500</span>
-            </div>
-        </div>
-
-        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0">
-            <!-- 左: ガチャ本体 -->
-            <div class="lg:col-span-5 paper-card rounded-2xl p-4 flex flex-col items-center justify-between">
-                <div class="w-full flex flex-col items-center">
-                    <div class="text-xs font-black bg-amber-200 text-amber-900 px-3 py-0.5 rounded-full mb-2">
-                        激レア色「ゴールド（金）」出現率 3%！
-                    </div>
-                    <div class="w-full py-4 rounded-xl bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-amber-400 flex flex-col items-center justify-center">
-                        <span class="text-5xl mb-1">🎰</span>
-                        <span class="text-xs font-black text-amber-900">色 or カバーの柄がランダムで当たる！</span>
-                    </div>
-                </div>
-
-                <!-- 結果表示エリア -->
-                <div id="gacha-result-box" class="w-full my-3 min-h-[96px] rounded-xl border-2 border-dashed border-amber-400 bg-amber-50/70 flex flex-col items-center justify-center p-2 text-center">
-                    <span class="text-xs font-bold text-stone-500">ボタンを押してガチャを回そう！</span>
-                    <span class="text-[11px] font-bold text-purple-700 mt-1">※着せ替えは「コスチューム」画面からできます</span>
-                </div>
-
-                <button id="btn-pull-gacha" class="btn-3d w-full bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-amber-950 rounded-2xl py-3 font-black text-xl shadow-[0_5px_0_#92400e]">
-                    🎰 1回引く（200コイン）
-                </button>
-            </div>
-
-            <!-- 右: 獲得状況一覧（閲覧のみ・クリック装備不可） -->
-            <div class="lg:col-span-7 paper-card rounded-2xl p-4 flex flex-col min-h-0 overflow-hidden">
-                <div class="flex gap-2 mb-2">
-                    <button id="tab-colors" class="flex-1 py-1.5 rounded-xl font-black text-sm bg-amber-600 text-white border-2 border-amber-800">
-                        🎨 消しゴムの色
-                    </button>
-                    <button id="tab-patterns" class="flex-1 py-1.5 rounded-xl font-black text-sm bg-stone-200 text-stone-700 border-2 border-stone-400">
-                        🏷️ カバーの柄
-                    </button>
-                </div>
-                <div class="text-[11px] font-bold text-stone-500 bg-stone-100 rounded-lg px-3 py-1 mb-2 text-center">
-                    ここでは獲得状況の確認のみできます。着せ替えはメニューの<b>「コスチューム」</b>画面で行ってね！
-                </div>
-                <div id="gacha-inventory-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto custom-scroll pr-1">
-                    <!-- JSで動的生成（閲覧専用） -->
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== コスチューム（着せ替え）画面 ==================== -->
-    <section id="screen-costume" class="hidden flex-1 flex flex-col wood-panel rounded-3xl p-4 sm:p-5 overflow-hidden">
-        <div class="flex items-center justify-between mb-3">
-            <button data-goto="menu" class="btn-3d bg-stone-700 hover:bg-stone-600 rounded-xl px-4 py-2 font-black text-sm shadow-[0_4px_0_#292524]">
-                ← 戻る
-            </button>
-            <h2 class="text-2xl sm:text-3xl font-black drop-shadow-[0_3px_0_#5c3a1b]">コスチューム</h2>
-            <div class="flex items-center gap-1.5 bg-amber-950/85 border-2 border-amber-400 rounded-full px-3 py-1">
-                <span>🪙</span>
-                <span class="font-black text-amber-300 tabular-nums" id="costume-coins">500</span>
-            </div>
-        </div>
-
-        <!-- 上部：大きく回転・アニメするマイ消しゴムプレビュー -->
-        <div class="paper-card rounded-2xl p-4 mb-3 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
-            <canvas id="costume-preview-canvas" width="260" height="130" class="rounded-xl bg-amber-50 border-2 border-amber-300 shadow-inner"></canvas>
-            <div class="text-center sm:text-left space-y-1.5">
-                <div class="inline-block bg-purple-100 text-purple-800 text-xs font-black px-3 py-0.5 rounded-full">
-                    現在のコーディネート
-                </div>
-                <div id="costume-equipped-color" class="text-lg font-black text-stone-900">色: 白</div>
-                <div id="costume-equipped-pattern" class="text-lg font-black text-stone-900">柄: ストライプ</div>
-                <div class="text-xs font-bold text-stone-500">
-                    ガチャで集めた色・柄を自由にクリックして装備しよう！
-                </div>
-            </div>
-        </div>
-
-        <!-- 下部：色・柄タブ＆装備一覧 -->
-        <div class="flex-1 paper-card rounded-2xl p-4 flex flex-col min-h-0 overflow-hidden">
-            <div class="flex gap-2 mb-3">
-                <button id="costume-tab-colors" class="flex-1 py-2 rounded-xl font-black text-sm bg-purple-600 text-white border-2 border-purple-800">
-                    🎨 消しゴムの色
-                </button>
-                <button id="costume-tab-patterns" class="flex-1 py-2 rounded-xl font-black text-sm bg-stone-200 text-stone-700 border-2 border-stone-400">
-                    🏷️ カバーの柄
-                </button>
-            </div>
-            <div id="costume-inventory-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 overflow-y-auto custom-scroll pr-1">
-                <!-- JSで動的生成 -->
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== トレーニング画面 ==================== -->
-    <section id="screen-training" class="hidden flex-1 flex flex-col wood-panel rounded-3xl p-4 sm:p-6 overflow-y-auto custom-scroll">
-        <div class="flex items-center justify-between mb-4">
-            <button data-goto="menu" class="btn-3d bg-stone-700 hover:bg-stone-600 rounded-xl px-4 py-2 font-black text-sm shadow-[0_4px_0_#292524]">
-                ← 戻る
-            </button>
-            <h2 class="text-2xl sm:text-3xl font-black drop-shadow-[0_3px_0_#5c3a1b]">トレーニング</h2>
-            <div class="flex items-center gap-1.5 bg-amber-950/85 border-2 border-amber-400 rounded-full px-3 py-1">
-                <span>🪙</span>
-                <span class="font-black text-amber-300 tabular-nums" id="training-coins">500</span>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 flex-1">
-            <!-- 左: プレビュー＆残りポイント -->
-            <div class="md:col-span-5 paper-card rounded-2xl p-4 flex flex-col items-center justify-between">
-                <div class="text-center">
-                    <div class="text-sm font-black text-stone-600">現在のマイ消しゴム</div>
-                    <canvas id="training-preview-canvas" width="200" height="110" class="my-2 rounded-xl bg-amber-50 border-2 border-amber-300"></canvas>
-                </div>
-
-                <div class="w-full space-y-2">
-                    <div class="bg-sky-50 border-2 border-sky-300 rounded-xl p-3 text-center">
-                        <div class="text-xs font-bold text-sky-700">ステータスレベル <b id="tr-stat-level">1</b></div>
-                        <div class="text-lg font-black text-sky-900">
-                            残り振り分けP: <span id="tr-remaining-pts" class="text-2xl text-rose-600">0</span> / <span id="tr-total-pts">10</span>
-                        </div>
-                        <button id="btn-upgrade-stats" class="mt-2 btn-3d w-full bg-gradient-to-b from-sky-500 to-sky-700 text-white rounded-xl py-2 font-black text-sm shadow-[0_4px_0_#0c4a6e]">
-                            ⬆️ ステータス強化 (+5P) <br><span class="text-amber-200">1000コイン</span>
-                        </button>
-                    </div>
-
-                    <div class="bg-rose-50 border-2 border-rose-300 rounded-xl p-3 text-center">
-                        <div class="text-xs font-bold text-rose-700">自分の指レベル</div>
-                        <div class="text-lg font-black text-rose-900">
-                            Lv.<span id="tr-finger-level" class="text-2xl">1</span>
-                            <span class="text-xs font-bold text-stone-600">(威力倍率 x<span id="tr-finger-mult">1.00</span>)</span>
-                        </div>
-                        <button id="btn-upgrade-finger" class="mt-2 btn-3d w-full bg-gradient-to-b from-rose-500 to-rose-700 text-white rounded-xl py-2 font-black text-sm shadow-[0_4px_0_#7f1d1d]">
-                            ☝️ 指を強化する <br><span class="text-amber-200">2000コイン</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 右: 振り分けUI -->
-            <div class="md:col-span-7 paper-card rounded-2xl p-5 flex flex-col justify-center gap-5">
-                <div class="text-sm font-bold text-stone-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    ポイントを自由に振り分けよう！<b>「−」「＋」</b>でいつでも調整できます。
-                </div>
-
-                <!-- スピン力 -->
-                <div class="space-y-1">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="font-black text-lg text-sky-800">🌀 スピン力</span>
-                            <p class="text-[11px] font-bold text-stone-500">カーブがかかり、衝突時に横へ弾きやすくなる</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button data-stat-sub="spin" class="btn-3d w-9 h-9 rounded-lg bg-stone-200 text-stone-800 font-black text-xl shadow-[0_3px_0_#78716c]">−</button>
-                            <span id="val-spin" class="w-8 text-center font-black text-2xl text-sky-700 tabular-nums">4</span>
-                            <button data-stat-add="spin" class="btn-3d w-9 h-9 rounded-lg bg-sky-500 text-white font-black text-xl shadow-[0_3px_0_#0369a1]">＋</button>
-                        </div>
-                    </div>
-                    <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
-                        <div id="bar-spin" class="h-full bg-sky-500 transition-all duration-150" style="width: 20%;"></div>
-                    </div>
-                </div>
-
-                <!-- 滑りやすさ -->
-                <div class="space-y-1">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="font-black text-lg text-emerald-800">🧊 滑りやすさ</span>
-                            <p class="text-[11px] font-bold text-stone-500">机との摩擦が減り、より遠くまで滑って届く</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button data-stat-sub="slip" class="btn-3d w-9 h-9 rounded-lg bg-stone-200 text-stone-800 font-black text-xl shadow-[0_3px_0_#78716c]">−</button>
-                            <span id="val-slip" class="w-8 text-center font-black text-2xl text-emerald-700 tabular-nums">3</span>
-                            <button data-stat-add="slip" class="btn-3d w-9 h-9 rounded-lg bg-emerald-500 text-white font-black text-xl shadow-[0_3px_0_#047857]">＋</button>
-                        </div>
-                    </div>
-                    <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
-                        <div id="bar-slip" class="h-full bg-emerald-500 transition-all duration-150" style="width: 15%;"></div>
-                    </div>
-                </div>
-
-                <!-- 重さ -->
-                <div class="space-y-1">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="font-black text-lg text-orange-800">🪨 重さ</span>
-                            <p class="text-[11px] font-bold text-stone-500">弾き飛ばされにくくなり、相手を強く吹き飛ばせる</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button data-stat-sub="weight" class="btn-3d w-9 h-9 rounded-lg bg-stone-200 text-stone-800 font-black text-xl shadow-[0_3px_0_#78716c]">−</button>
-                            <span id="val-weight" class="w-8 text-center font-black text-2xl text-orange-700 tabular-nums">3</span>
-                            <button data-stat-add="weight" class="btn-3d w-9 h-9 rounded-lg bg-orange-500 text-white font-black text-xl shadow-[0_3px_0_#c2410c]">＋</button>
-                        </div>
-                    </div>
-                    <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
-                        <div id="bar-weight" class="h-full bg-orange-500 transition-all duration-150" style="width: 15%;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== 試合プレイ画面 ==================== -->
-    <section id="screen-game" class="hidden flex-1 flex flex-col relative rounded-3xl overflow-hidden border-4 border-[#5c3a1b] shadow-2xl bg-[#24160e]">
-        <!-- 上部HUD -->
-        <div class="flex items-center justify-between gap-2 px-3 py-2 bg-amber-950/95 border-b-2 border-amber-700 z-10">
-            <button id="btn-game-back" class="btn-3d bg-stone-700 hover:bg-stone-600 rounded-lg px-3 py-1 font-black text-xs sm:text-sm shadow-[0_3px_0_#292524]">
-                ← 戻る
-            </button>
-            <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-black">
-                <span id="hud-mode" class="bg-amber-800 px-2.5 py-0.5 rounded-full text-amber-100">個人戦</span>
-                <span id="hud-turn" class="bg-sky-600 px-3 py-0.5 rounded-full text-white animate-pulse">あなたのターン！</span>
-                <span id="hud-alive" class="hidden sm:inline text-amber-200">残り: 8</span>
-                <span id="hud-kills" class="bg-rose-900/90 border border-rose-400 px-2.5 py-0.5 rounded-full text-rose-200">撃破: 0</span>
-            </div>
-        </div>
-
-        <!-- 3Dキャンバスエリア -->
-        <div id="canvas-wrap" class="flex-1 relative flex items-center justify-center overflow-hidden bg-[#1e140e]">
-            <div id="three-container" class="w-full h-full"></div>
-
-            <!-- 下部操作ヒント＆パワーバー -->
-            <div id="power-hud" class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[260px] sm:w-[320px] bg-black/75 border-2 border-amber-300 rounded-xl px-3 py-2 pointer-events-none">
-                <div class="flex justify-between text-[11px] font-black mb-1">
-                    <span id="aim-hint-text" class="text-amber-200">ドラッグして方向と威力を決めよう！</span>
-                    <span id="power-pct" class="text-white tabular-nums">0%</span>
-                </div>
-                <div class="w-full h-2.5 bg-stone-700 rounded-full overflow-hidden">
-                    <div id="power-bar-fill" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 transition-all duration-75" style="width: 0%;"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- リザルトオーバーレイ -->
-        <div id="result-overlay" class="hidden absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-30">
-            <div class="paper-card rounded-3xl p-6 max-w-sm w-full text-center pop-in">
-                <div id="res-emoji" class="text-5xl mb-1">🏆</div>
-                <h3 id="res-title" class="text-3xl font-black text-rose-600 mb-3">勝利！</h3>
-                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2 text-sm font-bold mb-5">
-                    <div class="flex justify-between">
-                        <span>勝敗ボーナス</span>
-                        <span id="res-win-bonus" class="font-black text-amber-700">+100コイン</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span>撃破数 (<b id="res-kills">0</b>人 × 10)</span>
-                        <span id="res-kill-bonus" class="font-black text-amber-700">+0コイン</span>
-                    </div>
-                    <div class="border-t-2 border-amber-200 pt-2 flex justify-between text-base">
-                        <span class="font-black">合計獲得</span>
-                        <span id="res-total-coins" class="font-black text-rose-600">+100コイン</span>
-                    </div>
-                </div>
-                <div class="flex gap-3">
-                    <button id="btn-retry" class="btn-3d flex-1 bg-gradient-to-b from-rose-500 to-rose-700 text-white rounded-xl py-3 font-black shadow-[0_4px_0_#7f1d1d]">
-                        もう一度
-                    </button>
-                    <button id="btn-result-back" class="btn-3d flex-1 bg-stone-600 hover:bg-stone-500 text-white rounded-xl py-3 font-black shadow-[0_4px_0_#292524]">
-                        戻る
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 通知トースト -->
-    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-stone-900/95 border-2 border-amber-400 text-white font-black text-sm px-5 py-2.5 rounded-full shadow-2xl z-50"></div>
+  <button id="restart-btn" onclick="initGame()">もう一度戦う</button>
 </div>
 
 <script>
-(() => {
-    'use strict';
+  let player, enemy, isProcessing;
 
-    // =========================================================================
-    // 1. データ定義（全10色・全10カバー柄・セーブデータ）
-    // =========================================================================
-    const COLORS = [
-        { id: 'white',  name: '白',             hex: '#f8fafc', dark: '#cbd5e1', rare: false, rarity: 'N' },
-        { id: 'red',    name: '赤',             hex: '#ef4444', dark: '#991b1b', rare: false, rarity: 'N' },
-        { id: 'blue',   name: '青',             hex: '#3b82f6', dark: '#1e3a8a', rare: false, rarity: 'N' },
-        { id: 'green',  name: '緑',             hex: '#22c55e', dark: '#14532d', rare: false, rarity: 'N' },
-        { id: 'yellow', name: '黄',             hex: '#facc15', dark: '#a16207', rare: false, rarity: 'R' },
-        { id: 'purple', name: '紫',             hex: '#a855f7', dark: '#581c87', rare: false, rarity: 'R' },
-        { id: 'pink',   name: 'ピンク',         hex: '#f472b6', dark: '#9d174d', rare: false, rarity: 'R' },
-        { id: 'orange', name: 'オレンジ',       hex: '#fb923c', dark: '#9a3412', rare: false, rarity: 'R' },
-        { id: 'black',  name: '黒',             hex: '#334155', dark: '#0f172a', rare: false, rarity: 'SR' },
-        { id: 'gold',   name: 'ゴールド（金）', hex: '#ffd700', dark: '#b45309', rare: true,  rarity: 'UR' }
-    ];
+  const logEl = document.getElementById('log');
+  const commandsEl = document.getElementById('commands');
+  const restartBtn = document.getElementById('restart-btn');
 
-    const PATTERNS = [
-        { id: 'stripe',    name: 'ストライプ',   desc: 'さわやか縦じま模様',   rarity: 'N' },
-        { id: 'dot',       name: 'ドット',       desc: 'ポップな水玉模様',     rarity: 'N' },
-        { id: 'camo',      name: '迷彩',         desc: 'タフなミリタリー柄',   rarity: 'R' },
-        { id: 'star',      name: 'スター',       desc: '星が輝くデザイン',     rarity: 'R' },
-        { id: 'flame',     name: 'フレイム',     desc: '燃え上がる炎の柄',     rarity: 'SR' },
-        { id: 'check',     name: 'チェック',     desc: 'おしゃれな格子柄',     rarity: 'N' },
-        { id: 'wave',      name: 'ウェーブ',     desc: '涼しげな波模様',       rarity: 'R' },
-        { id: 'galaxy',    name: 'ギャラクシー', desc: '宇宙みたいなグラデ',   rarity: 'SR' },
-        { id: 'lightning', name: 'イナズマ',     desc: 'しびれる雷デザイン',   rarity: 'SR' },
-        { id: 'royal',     name: 'ロイヤル',     desc: '王家の豪華な紋章柄',   rarity: 'UR' }
-    ];
-
-    function getRarityBadgeHtml(rarity) {
-        if (rarity === 'UR') return `<span class="gold-badge text-[10px] font-black px-2 py-0.5 rounded-full border border-amber-600">UR</span>`;
-        if (rarity === 'SR') return `<span class="bg-purple-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">SR</span>`;
-        if (rarity === 'R')  return `<span class="bg-sky-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">R</span>`;
-        return `<span class="bg-stone-400 text-white text-[10px] font-black px-2 py-0.5 rounded-full">N</span>`;
-    }
-
-    const STORAGE_KEY = 'keshi_pin_battle_dx_v2';
-
-    const DEFAULT_SAVE = {
-        coins: 500,
-        unlockedColors: ['white'],
-        unlockedPatterns: ['stripe'],
-        equippedColor: 'white',
-        equippedPattern: 'stripe',
-        statLevel: 1,
-        stats: { spin: 4, slip: 3, weight: 3 }, // 初期合計10
-        fingerLevel: 1
+  function initGame() {
+    player = {
+      hp: 100, maxHp: 100,
+      aura: 50, maxAura: 100,
+      isDefending: false,
+      vowActive: false
     };
-
-    function loadSave() {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return structuredClone(DEFAULT_SAVE);
-            const data = JSON.parse(raw);
-            return {
-                ...structuredClone(DEFAULT_SAVE),
-                ...data,
-                stats: { ...DEFAULT_SAVE.stats, ...(data.stats || {}) }
-            };
-        } catch (e) {
-            return structuredClone(DEFAULT_SAVE);
-        }
-    }
-
-    function persistSave() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-        } catch (e) {
-            // ストレージ制限時は無視
-        }
-    }
-
-    let save = loadSave();
-
-    function getTotalStatPoints() {
-        return 10 + (save.statLevel - 1) * 5;
-    }
-    function getUsedStatPoints() {
-        return save.stats.spin + save.stats.slip + save.stats.weight;
-    }
-    function getRemainingStatPoints() {
-        return getTotalStatPoints() - getUsedStatPoints();
-    }
-    function getFingerMultiplier() {
-        return 1 + (save.fingerLevel - 1) * 0.16;
-    }
-
-    // =========================================================================
-    // 2. サウンド (Web Audio API)
-    // =========================================================================
-    let audioCtx = null;
-    let seMuted = false;
-
-    function ensureAudio() {
-        if (!audioCtx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) audioCtx = new AC();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playSound(type, power = 1) {
-        if (seMuted || !audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        if (type === 'flick') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(180 + power * 140, now);
-            osc.frequency.exponentialRampToValueAtTime(70, now + 0.12);
-            gain.gain.setValueAtTime(0.22, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.13);
-        } else if (type === 'hit') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(220 + power * 180, now);
-            osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
-            gain.gain.setValueAtTime(Math.min(0.25, 0.08 + power * 0.12), now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.1);
-        } else if (type === 'fall') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(340, now);
-            osc.frequency.exponentialRampToValueAtTime(85, now + 0.28);
-            gain.gain.setValueAtTime(0.16, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.29);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.3);
-        } else if (type === 'coin') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, now);
-            osc.frequency.setValueAtTime(1320, now + 0.06);
-            gain.gain.setValueAtTime(0.15, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.22);
-        } else if (type === 'rare') {
-            [523, 659, 784, 1046, 1318].forEach((f, i) => {
-                const o = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                o.type = 'triangle';
-                o.frequency.setValueAtTime(f, now + i * 0.08);
-                g.gain.setValueAtTime(0.18, now + i * 0.08);
-                g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.35);
-                o.connect(g); g.connect(audioCtx.destination);
-                o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.36);
-            });
-        } else if (type === 'click') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(620, now);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.06);
-        }
-    }
-
-    // =========================================================================
-    // 3. 消しゴム＆10種カバー柄の描画関数
-    // =========================================================================
-    function drawCoverPattern(ctx, patternId, x, y, w, h) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, w, h);
-        ctx.clip();
-
-        if (patternId === 'stripe') {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = '#0ea5e9';
-            for (let sx = x; sx < x + w; sx += 8) ctx.fillRect(sx, y, 4, h);
-        } else if (patternId === 'dot') {
-            ctx.fillStyle = '#fdf2f8';
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = '#ec4899';
-            for (let dy = y + 5; dy < y + h; dy += 10) {
-                for (let dx = x + 5; dx < x + w; dx += 10) {
-                    ctx.beginPath(); ctx.arc(dx, dy, 2.5, 0, Math.PI * 2); ctx.fill();
-                }
-            }
-        } else if (patternId === 'camo') {
-            ctx.fillStyle = '#5c6b3d';
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = '#3f4b29';
-            ctx.fillRect(x + 2, y + 3, w * 0.45, h * 0.45);
-            ctx.fillStyle = '#8b7355';
-            ctx.fillRect(x + w * 0.4, y + h * 0.35, w * 0.5, h * 0.45);
-        } else if (patternId === 'star') {
-            ctx.fillStyle = '#1e1b4b';
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = '#fde047';
-            for (let sy = y + 7; sy < y + h; sy += 13) {
-                for (let sx = x + 7; sx < x + w; sx += 13) {
-                    ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2); ctx.fill();
-                }
-            }
-        } else if (patternId === 'flame') {
-            const g = ctx.createLinearGradient(x, y, x, y + h);
-            g.addColorStop(0, '#fde047');
-            g.addColorStop(0.5, '#f97316');
-            g.addColorStop(1, '#991b1b');
-            ctx.fillStyle = g;
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = 'rgba(255,255,200,0.45)';
-            for (let fx = x; fx < x + w; fx += 10) {
-                ctx.beginPath();
-                ctx.moveTo(fx, y + h);
-                ctx.lineTo(fx + 5, y + h * 0.3);
-                ctx.lineTo(fx + 10, y + h);
-                ctx.fill();
-            }
-        } else if (patternId === 'check') {
-            const sz = 7;
-            for (let cy = 0; cy * sz < h; cy++) {
-                for (let cx = 0; cx * sz < w; cx++) {
-                    ctx.fillStyle = (cx + cy) % 2 === 0 ? '#15803d' : '#fefce8';
-                    ctx.fillRect(x + cx * sz, y + cy * sz, sz, sz);
-                }
-            }
-        } else if (patternId === 'wave') {
-            ctx.fillStyle = '#0284c7';
-            ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = '#bae6fd';
-            ctx.lineWidth = 3;
-            for (let wy = y + 6; wy < y + h; wy += 10) {
-                ctx.beginPath();
-                for (let wx = x; wx <= x + w; wx += 4) {
-                    const yy = wy + Math.sin(wx * 0.25) * 3;
-                    if (wx === x) ctx.moveTo(wx, yy);
-                    else ctx.lineTo(wx, yy);
-                }
-                ctx.stroke();
-            }
-        } else if (patternId === 'galaxy') {
-            const g = ctx.createLinearGradient(x, y, x + w, y + h);
-            g.addColorStop(0, '#312e81');
-            g.addColorStop(0.5, '#9333ea');
-            g.addColorStop(1, '#0284c7');
-            ctx.fillStyle = g;
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = 'rgba(255,255,255,0.85)';
-            ctx.fillRect(x + w * 0.25, y + h * 0.3, 2, 2);
-            ctx.fillRect(x + w * 0.7, y + h * 0.6, 2.5, 2.5);
-            ctx.fillRect(x + w * 0.55, y + h * 0.2, 1.8, 1.8);
-        } else if (patternId === 'lightning') {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3;
-            for (let lx = x + 6; lx < x + w; lx += 16) {
-                ctx.beginPath();
-                ctx.moveTo(lx + 4, y);
-                ctx.lineTo(lx - 2, y + h * 0.5);
-                ctx.lineTo(lx + 3, y + h * 0.5);
-                ctx.lineTo(lx - 3, y + h);
-                ctx.stroke();
-            }
-        } else if (patternId === 'royal') {
-            ctx.fillStyle = '#581c87';
-            ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 3;
-            ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
-            ctx.fillStyle = '#fde047';
-            ctx.beginPath();
-            ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.22, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.restore();
-    }
-
-    function drawEraserGraphic(ctx, x, y, w, h, angle, colorId, patternId, opts = {}) {
-        const col = COLORS.find(c => c.id === colorId) || COLORS[0];
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        if (opts.scale && opts.scale !== 1) ctx.scale(opts.scale, opts.scale);
-
-        if (opts.shadow !== false) {
-            ctx.fillStyle = 'rgba(0,0,0,0.32)';
-            ctx.beginPath();
-            ctx.roundRect(-w / 2 + 4, -h / 2 + 5, w, h, 5);
-            ctx.fill();
-        }
-
-        if (colorId === 'gold') {
-            const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-            g.addColorStop(0, '#b8860b');
-            g.addColorStop(0.3, '#fff5a5');
-            g.addColorStop(0.55, '#ffd700');
-            g.addColorStop(0.8, '#fff5a5');
-            g.addColorStop(1, '#92400e');
-            ctx.fillStyle = g;
-        } else {
-            ctx.fillStyle = col.hex;
-        }
-
-        ctx.strokeStyle = opts.ringColor || (col.id === 'black' ? '#020617' : col.dark);
-        ctx.lineWidth = opts.isPlayer ? 3.5 : 2;
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -h / 2, w, h, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        const sleeveW = w * 0.62;
-        drawCoverPattern(ctx, patternId, -w / 2, -h / 2 + 1, sleeveW, h - 2);
-        ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(-w / 2, -h / 2 + 1, sleeveW, h - 2);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.28)';
-        ctx.fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, 4);
-        ctx.restore();
-    }
-
-    function drawPreviewCanvas(canvasId, colorId, patternId, angle = -0.06, w = 108, h = 56) {
-        const cv = document.getElementById(canvasId);
-        if (!cv) return;
-        const c = cv.getContext('2d');
-        c.clearRect(0, 0, cv.width, cv.height);
-        drawEraserGraphic(c, cv.width / 2, cv.height / 2, w, h, angle, colorId, patternId, { isPlayer: true });
-    }
-
-    // コスチューム画面の回転アニメーションプレビュー
-    let costumeAnimAngle = 0;
-    function animateCostumePreview() {
-        if (!screens.costume.classList.contains('hidden')) {
-            costumeAnimAngle += 0.025;
-            const swing = Math.sin(costumeAnimAngle) * 0.28;
-            drawPreviewCanvas('costume-preview-canvas', save.equippedColor, save.equippedPattern, swing, 148, 76);
-        }
-        requestAnimationFrame(animateCostumePreview);
-    }
-
-    // =========================================================================
-    // 4. 画面遷移・トースト・UI更新
-    // =========================================================================
-    const screens = {
-        menu: document.getElementById('screen-menu'),
-        'match-select': document.getElementById('screen-match-select'),
-        gacha: document.getElementById('screen-gacha'),
-        costume: document.getElementById('screen-costume'),
-        training: document.getElementById('screen-training'),
-        game: document.getElementById('screen-game')
+    enemy = {
+      hp: 150, maxHp: 150,
+      isCharging: false
     };
+    isProcessing = false;
+    logEl.innerHTML = '';
+    commandsEl.style.display = 'grid';
+    restartBtn.style.display = 'none';
+    setButtonsDisabled(false);
+    addLog('ヒソカが現れた！「さあ、踊ろうか♠」', 'log-sys');
+    updateUI();
+  }
 
-    let toastTimer = null;
-    function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+  function addLog(text, className = '') {
+    const div = document.createElement('div');
+    div.className = `log-entry ${className}`;
+    div.textContent = text;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function updateUI() {
+    // 敵
+    document.getElementById('enemy-hp-bar').style.width = `${Math.max(0, (enemy.hp / enemy.maxHp) * 100)}%`;
+    document.getElementById('enemy-hp-text').textContent = `HP: ${Math.max(0, enemy.hp)} / ${enemy.maxHp}`;
+    document.getElementById('enemy-state').textContent = enemy.isCharging ? '⚠ 強烈なオーラを放っている！' : '';
+
+    // プレイヤー
+    document.getElementById('player-hp-bar').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+    document.getElementById('player-hp-text').textContent = `HP: ${Math.max(0, player.hp)} / ${player.maxHp}`;
+    document.getElementById('player-aura-bar').style.width = `${Math.max(0, (player.aura / player.maxAura) * 100)}%`;
+    document.getElementById('player-aura-text').textContent = `オーラ: ${player.aura} / ${player.maxAura}`;
+    
+    let states = [];
+    if (player.vowActive) states.push('誓約中(攻撃2倍)');
+    if (player.isDefending) states.push('纏(防御)');
+    document.getElementById('player-state').textContent = states.join(' / ');
+  }
+
+  function setButtonsDisabled(disabled) {
+    const buttons = commandsEl.querySelectorAll('button');
+    buttons.forEach(btn => btn.disabled = disabled);
+  }
+
+  function playerAction(action) {
+    if (isProcessing) return;
+    player.isDefending = false;
+
+    if (action === 'goo') {
+      if (player.aura < 20) {
+        addLog('オーラが足りない！「練」でオーラを溜めろ！', 'log-sys');
+        return;
+      }
+      player.aura -= 20;
+      let dmg = Math.floor(Math.random() * 11) + 28; // 28〜38
+      if (player.vowActive) {
+        dmg *= 2;
+        player.vowActive = false;
+        addLog(`誓約の力で威力が跳ね上がる！`, 'log-sys');
+      }
+      enemy.hp -= dmg;
+      addLog(`ゴンの「ジャジャン拳・グー」！ ヒソカに ${dmg} のダメージ！`, 'log-player');
+    } 
+    else if (action === 'paa') {
+      if (player.aura < 15) {
+        addLog('オーラが足りない！「練」でオーラを溜めろ！', 'log-sys');
+        return;
+      }
+      player.aura -= 15;
+      let dmg = Math.floor(Math.random() * 6) + 18; // 18〜23
+      if (player.vowActive) {
+        dmg *= 2;
+        player.vowActive = false;
+        addLog(`誓約の力で威力が跳ね上がる！`, 'log-sys');
+      }
+      enemy.hp -= dmg;
+      addLog(`ゴンの「ジャジャン拳・パー」！ ヒソカに ${dmg} のダメージ！`, 'log-player');
+    } 
+    else if (action === 'ren') {
+      const recover = 35;
+      player.aura = Math.min(player.maxAura, player.aura + recover);
+      addLog(`ゴンは「練」でオーラを高めた！ オーラが ${recover} 回復！`, 'log-player');
+    } 
+    else if (action === 'ten') {
+      player.isDefending = true;
+      player.aura = Math.min(player.maxAura, player.aura + 10);
+      addLog(`ゴンは「纏」で全身にオーラを留め、防御を固めた！`, 'log-player');
+    } 
+    else if (action === 'vow') {
+      if (player.hp <= 20) {
+        addLog('HPが低すぎて誓約を結べない！', 'log-sys');
+        return;
+      }
+      if (player.vowActive) {
+        addLog('すでに制約と誓約が発動している！', 'log-sys');
+        return;
+      }
+      player.hp -= 20;
+      player.vowActive = true;
+      addLog(`「これでいい…ありったけを…」HPを20削り、次の攻撃力が2倍になった！`, 'log-sys');
     }
 
-    function showScreen(name) {
-        Object.values(screens).forEach(s => s.classList.add('hidden'));
-        screens[name].classList.remove('hidden');
-        if (name === 'menu') refreshMenuUI();
-        if (name === 'match-select') {
-            document.getElementById('match-select-coins').textContent = save.coins;
-        }
-        if (name === 'gacha') refreshGachaUI();
-        if (name === 'costume') refreshCostumeUI();
-        if (name === 'training') refreshTrainingUI();
-    }
+    updateUI();
+    if (checkGameOver()) return;
 
-    function refreshAllCoins() {
-        document.getElementById('menu-coins').textContent = save.coins;
-        document.getElementById('match-select-coins').textContent = save.coins;
-        document.getElementById('gacha-coins').textContent = save.coins;
-        document.getElementById('costume-coins').textContent = save.coins;
-        document.getElementById('training-coins').textContent = save.coins;
-    }
+    isProcessing = true;
+    setButtonsDisabled(true);
+    setTimeout(enemyTurn, 1000);
+  }
 
-    function refreshMenuUI() {
-        refreshAllCoins();
-        const col = COLORS.find(c => c.id === save.equippedColor) || COLORS[0];
-        const pat = PATTERNS.find(p => p.id === save.equippedPattern) || PATTERNS[0];
-        document.getElementById('menu-equipped-text').textContent = `色: ${col.name} / 柄: ${pat.name}`;
-        document.getElementById('menu-level-text').textContent = `ステLv.${save.statLevel} / 指Lv.${save.fingerLevel}`;
-        document.getElementById('menu-stat-spin').textContent = save.stats.spin;
-        document.getElementById('menu-stat-slip').textContent = save.stats.slip;
-        document.getElementById('menu-stat-weight').textContent = save.stats.weight;
-        drawPreviewCanvas('menu-preview-canvas', save.equippedColor, save.equippedPattern);
-    }
-
-    // =========================================================================
-    // 5. ガチャ画面ロジック（装備変更は完全に禁止・閲覧のみ）
-    // =========================================================================
-    let activeGachaTab = 'colors';
-
-    function refreshGachaUI() {
-        refreshAllCoins();
-        document.getElementById('btn-pull-gacha').disabled = save.coins < 200;
-
-        const tabC = document.getElementById('tab-colors');
-        const tabP = document.getElementById('tab-patterns');
-        if (activeGachaTab === 'colors') {
-            tabC.className = 'flex-1 py-1.5 rounded-xl font-black text-sm bg-amber-600 text-white border-2 border-amber-800';
-            tabP.className = 'flex-1 py-1.5 rounded-xl font-black text-sm bg-stone-200 text-stone-700 border-2 border-stone-400';
+  function enemyTurn() {
+    if (enemy.isCharging) {
+      let dmg = 45;
+      if (player.isDefending) {
+        dmg = Math.floor(dmg * 0.3);
+        addLog(`ヒソカの「バンジーガム」強襲！「纏」で防ぎきり ${dmg} のダメージ！`, 'log-enemy');
+      } else {
+        addLog(`ヒソカの「バンジーガム」強襲！ゴンに ${dmg} の大ダメージ！`, 'log-enemy');
+      }
+      player.hp -= dmg;
+      enemy.isCharging = false;
+    } else {
+      const rand = Math.random();
+      if (rand < 0.3) {
+        enemy.isCharging = true;
+        addLog(`ヒソカが不敵に笑い、トランプを構えてオーラを溜めている…！`, 'log-enemy');
+      } else {
+        let dmg = Math.floor(Math.random() * 8) + 12; // 12〜19
+        if (player.isDefending) {
+          dmg = Math.floor(dmg * 0.3);
+          addLog(`ヒソカのトランプ攻撃！「纏」で防いで ${dmg} のダメージ！`, 'log-enemy');
         } else {
-            tabP.className = 'flex-1 py-1.5 rounded-xl font-black text-sm bg-amber-600 text-white border-2 border-amber-800';
-            tabC.className = 'flex-1 py-1.5 rounded-xl font-black text-sm bg-stone-200 text-stone-700 border-2 border-stone-400';
+          addLog(`ヒソカのトランプ攻撃！ゴンに ${dmg} のダメージ！`, 'log-enemy');
         }
-
-        const grid = document.getElementById('gacha-inventory-grid');
-        grid.innerHTML = '';
-
-        if (activeGachaTab === 'colors') {
-            COLORS.forEach(item => {
-                const unlocked = save.unlockedColors.includes(item.id);
-                const card = document.createElement('div');
-                card.className = `rounded-xl p-2 border-2 flex flex-col items-center justify-center gap-1 ${
-                    unlocked ? 'border-amber-300 bg-white' : 'border-stone-300 bg-stone-200/80 opacity-65'
-                }`;
-                const swatchStyle = item.id === 'gold'
-                    ? 'background: linear-gradient(135deg, #b8860b, #fff5a5, #ffd700, #92400e);'
-                    : `background: ${item.hex};`;
-                card.innerHTML = `
-                    <div class="w-10 h-6 rounded border border-black/30" style="${swatchStyle}"></div>
-                    <div class="flex items-center gap-1">${getRarityBadgeHtml(item.rarity)}<span class="text-xs font-black ${item.rare ? 'text-amber-700' : 'text-stone-800'}">${item.name}</span></div>
-                    <div class="text-[10px] font-bold ${unlocked ? 'text-emerald-700' : 'text-stone-500'}">
-                        ${unlocked ? '所持済み' : '未所持'}
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        } else {
-            PATTERNS.forEach(item => {
-                const unlocked = save.unlockedPatterns.includes(item.id);
-                const card = document.createElement('div');
-                card.className = `rounded-xl p-2 border-2 flex flex-col items-center justify-center gap-1 ${
-                    unlocked ? 'border-amber-300 bg-white' : 'border-stone-300 bg-stone-200/80 opacity-65'
-                }`;
-                const mini = document.createElement('canvas');
-                mini.width = 48; mini.height = 24;
-                mini.className = 'rounded border border-black/30';
-                drawCoverPattern(mini.getContext('2d'), item.id, 0, 0, 48, 24);
-                card.appendChild(mini);
-                const info = document.createElement('div');
-                info.className = 'flex flex-col items-center gap-0.5';
-                info.innerHTML = `
-                    <div class="flex items-center gap-1">${getRarityBadgeHtml(item.rarity)}<span class="text-xs font-black text-stone-800">${item.name}</span></div>
-                    <div class="text-[10px] font-bold ${unlocked ? 'text-emerald-700' : 'text-stone-500'}">
-                        ${unlocked ? '所持済み' : '未所持'}
-                    </div>
-                `;
-                card.appendChild(info);
-                grid.appendChild(card);
-            });
-        }
+        player.hp -= dmg;
+      }
     }
 
-    function pullGacha() {
-        ensureAudio();
-        if (save.coins < 200) {
-            showToast('コインが足りません！');
-            return;
-        }
-        save.coins -= 200;
-
-        const r = Math.random();
-        const box = document.getElementById('gacha-result-box');
-
-        if (r < 0.03) {
-            // 激レア「ゴールド（金）」3%（装備変更はコスチューム画面からのみ）
-            const isNew = !save.unlockedColors.includes('gold');
-            if (isNew) save.unlockedColors.push('gold');
-            playSound('rare');
-            box.className = 'w-full my-3 min-h-[96px] rounded-xl border-4 border-amber-500 gold-badge flex flex-col items-center justify-center p-2 text-center pop-in';
-            box.innerHTML = `
-                <div class="text-xs font-black">🎉 大当たり!! 超激レア (3%) 🎉</div>
-                <div class="text-xl font-black">色「ゴールド（金）」</div>
-                <div class="text-[11px] font-bold">${isNew ? 'NEW! コスチューム画面で装備できるよ！' : 'すでに所持しています'}</div>
-            `;
-        } else if (r < 0.50) {
-            const normalColors = COLORS.filter(c => c.id !== 'gold');
-            const pick = normalColors[Math.floor(Math.random() * normalColors.length)];
-            const isNew = !save.unlockedColors.includes(pick.id);
-            if (isNew) save.unlockedColors.push(pick.id);
-            playSound('coin');
-            box.className = 'w-full my-3 min-h-[96px] rounded-xl border-2 border-amber-400 bg-white flex flex-col items-center justify-center p-2 text-center pop-in';
-            box.innerHTML = `
-                <div class="text-xs font-black text-sky-700">${isNew ? '✨ NEW!' : 'GET!'} 消しゴムの色</div>
-                <div class="text-lg font-black text-stone-900">「${pick.name}」</div>
-                <div class="text-[11px] font-bold text-stone-500">${isNew ? 'コスチューム画面で装備できるよ！' : 'すでに所持しています'}</div>
-            `;
-        } else {
-            const pick = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
-            const isNew = !save.unlockedPatterns.includes(pick.id);
-            if (isNew) save.unlockedPatterns.push(pick.id);
-            playSound('coin');
-            box.className = 'w-full my-3 min-h-[96px] rounded-xl border-2 border-emerald-400 bg-emerald-50 flex flex-col items-center justify-center p-2 text-center pop-in';
-            box.innerHTML = `
-                <div class="text-xs font-black text-emerald-700">${isNew ? '✨ NEW!' : 'GET!'} カバーの柄</div>
-                <div class="text-lg font-black text-stone-900">「${pick.name}」</div>
-                <div class="text-[11px] font-bold text-stone-500">${isNew ? 'コスチューム画面で装備できるよ！' : pick.desc}</div>
-            `;
-        }
-
-        persistSave();
-        refreshGachaUI();
+    updateUI();
+    if (!checkGameOver()) {
+      isProcessing = false;
+      setButtonsDisabled(false);
     }
+  }
 
-    // =========================================================================
-    // 6. コスチューム（着せ替え）画面ロジック
-    // =========================================================================
-    let activeCostumeTab = 'colors';
-
-    function refreshCostumeUI() {
-        refreshAllCoins();
-        const col = COLORS.find(c => c.id === save.equippedColor) || COLORS[0];
-        const pat = PATTERNS.find(p => p.id === save.equippedPattern) || PATTERNS[0];
-        document.getElementById('costume-equipped-color').innerHTML = `色: ${col.name} ${getRarityBadgeHtml(col.rarity)}`;
-        document.getElementById('costume-equipped-pattern').innerHTML = `柄: ${pat.name} ${getRarityBadgeHtml(pat.rarity)}`;
-
-        const tabC = document.getElementById('costume-tab-colors');
-        const tabP = document.getElementById('costume-tab-patterns');
-        if (activeCostumeTab === 'colors') {
-            tabC.className = 'flex-1 py-2 rounded-xl font-black text-sm bg-purple-600 text-white border-2 border-purple-800';
-            tabP.className = 'flex-1 py-2 rounded-xl font-black text-sm bg-stone-200 text-stone-700 border-2 border-stone-400';
-        } else {
-            tabP.className = 'flex-1 py-2 rounded-xl font-black text-sm bg-purple-600 text-white border-2 border-purple-800';
-            tabC.className = 'flex-1 py-2 rounded-xl font-black text-sm bg-stone-200 text-stone-700 border-2 border-stone-400';
-        }
-
-        const grid = document.getElementById('costume-inventory-grid');
-        grid.innerHTML = '';
-
-        if (activeCostumeTab === 'colors') {
-            COLORS.forEach(item => {
-                const unlocked = save.unlockedColors.includes(item.id);
-                const equipped = save.equippedColor === item.id;
-                const btn = document.createElement('button');
-                btn.className = `rounded-xl p-2.5 border-2 flex flex-col items-center justify-center gap-1 transition ${
-                    equipped ? 'border-purple-600 bg-purple-50 ring-2 ring-purple-300' :
-                    unlocked ? 'border-stone-300 bg-white hover:bg-purple-50/50' :
-                    'border-stone-300 bg-stone-200/80 opacity-65 cursor-not-allowed'
-                }`;
-                const swatchStyle = item.id === 'gold'
-                    ? 'background: linear-gradient(135deg, #b8860b, #fff5a5, #ffd700, #92400e);'
-                    : `background: ${item.hex};`;
-                btn.innerHTML = `
-                    <div class="w-12 h-7 rounded border border-black/30 flex items-center justify-center text-xs font-black text-stone-700" style="${unlocked ? swatchStyle : 'background:#d6d3d1;'}">${unlocked ? '' : '？'}</div>
-                    <div class="flex items-center gap-1">${getRarityBadgeHtml(item.rarity)}<span class="text-xs font-black text-stone-800">${unlocked ? item.name : '未所持'}</span></div>
-                    <div class="text-[10px] font-bold ${equipped ? 'text-purple-700' : unlocked ? 'text-emerald-700' : 'text-stone-500'}">
-                        ${equipped ? '装備中' : unlocked ? 'タップで装備' : 'ロック中'}
-                    </div>
-                `;
-                if (unlocked) {
-                    btn.addEventListener('click', () => {
-                        ensureAudio(); playSound('click');
-                        save.equippedColor = item.id;
-                        persistSave();
-                        refreshCostumeUI();
-                    });
-                }
-                grid.appendChild(btn);
-            });
-        } else {
-            PATTERNS.forEach(item => {
-                const unlocked = save.unlockedPatterns.includes(item.id);
-                const equipped = save.equippedPattern === item.id;
-                const btn = document.createElement('button');
-                btn.className = `rounded-xl p-2.5 border-2 flex flex-col items-center justify-center gap-1 transition ${
-                    equipped ? 'border-purple-600 bg-purple-50 ring-2 ring-purple-300' :
-                    unlocked ? 'border-stone-300 bg-white hover:bg-purple-50/50' :
-                    'border-stone-300 bg-stone-200/80 opacity-65 cursor-not-allowed'
-                }`;
-                if (unlocked) {
-                    const mini = document.createElement('canvas');
-                    mini.width = 52; mini.height = 28;
-                    mini.className = 'rounded border border-black/30';
-                    drawCoverPattern(mini.getContext('2d'), item.id, 0, 0, 52, 28);
-                    btn.appendChild(mini);
-                } else {
-                    const lockBox = document.createElement('div');
-                    lockBox.className = 'w-[52px] h-[28px] rounded border border-black/20 bg-stone-300 flex items-center justify-center text-xs font-black text-stone-600';
-                    lockBox.textContent = '？';
-                    btn.appendChild(lockBox);
-                }
-                const info = document.createElement('div');
-                info.className = 'flex flex-col items-center gap-0.5';
-                info.innerHTML = `
-                    <div class="flex items-center gap-1">${getRarityBadgeHtml(item.rarity)}<span class="text-xs font-black text-stone-800">${unlocked ? item.name : '未所持'}</span></div>
-                    <div class="text-[10px] font-bold ${equipped ? 'text-purple-700' : unlocked ? 'text-emerald-700' : 'text-stone-500'}">
-                        ${equipped ? '装備中' : unlocked ? 'タップで装備' : 'ロック中'}
-                    </div>
-                `;
-                btn.appendChild(info);
-                if (unlocked) {
-                    btn.addEventListener('click', () => {
-                        ensureAudio(); playSound('click');
-                        save.equippedPattern = item.id;
-                        persistSave();
-                        refreshCostumeUI();
-                    });
-                }
-                grid.appendChild(btn);
-            });
-        }
+  function checkGameOver() {
+    if (enemy.hp <= 0) {
+      addLog('ヒソカを倒した！ゴンの勝利！！', 'log-sys');
+      endGame();
+      return true;
     }
-
-    // =========================================================================
-    // 7. トレーニング画面ロジック
-    // =========================================================================
-    function refreshTrainingUI() {
-        refreshAllCoins();
-        const total = getTotalStatPoints();
-        const rem = getRemainingStatPoints();
-        document.getElementById('tr-stat-level').textContent = save.statLevel;
-        document.getElementById('tr-total-pts').textContent = total;
-        document.getElementById('tr-remaining-pts').textContent = rem;
-        document.getElementById('tr-finger-level').textContent = save.fingerLevel;
-        document.getElementById('tr-finger-mult').textContent = getFingerMultiplier().toFixed(2);
-
-        const maxBar = Math.max(20, total);
-        ['spin', 'slip', 'weight'].forEach(k => {
-            document.getElementById(`val-${k}`).textContent = save.stats[k];
-            document.getElementById(`bar-${k}`).style.width = `${Math.min(100, (save.stats[k] / maxBar) * 100)}%`;
-        });
-
-        document.getElementById('btn-upgrade-stats').disabled = save.coins < 1000;
-        document.getElementById('btn-upgrade-finger').disabled = save.coins < 2000;
-        drawPreviewCanvas('training-preview-canvas', save.equippedColor, save.equippedPattern);
+    if (player.hp <= 0) {
+      addLog('ゴンは力尽きた…ゲームオーバー。', 'log-enemy');
+      endGame();
+      return true;
     }
-
-    function modifyStat(key, delta) {
-        ensureAudio();
-        if (delta > 0) {
-            if (getRemainingStatPoints() <= 0) {
-                showToast('残りポイントがありません！1000コインで強化しよう');
-                return;
-            }
-            save.stats[key] += 1;
-        } else {
-            if (save.stats[key] <= 1) return;
-            save.stats[key] -= 1;
-        }
-        playSound('click');
-        persistSave();
-        refreshTrainingUI();
-    }
-
-    // =========================================================================
-    // 8. Three.js 3Dバトルエンジン（超巨大 36x22 学校の机＆正確な撃破判定）
-    // =========================================================================
-    const threeContainer = document.getElementById('three-container');
-    const DESK_W = 36;   // 超巨大な机の横幅
-    const DESK_D = 22;   // 超巨大な机の奥行き
-    const DESK_THICK = 0.9;
-
-    let scene, camera, renderer, raycaster, deskPlane;
-    let aimArrowGroup, aimShaft, aimHead;
-    let entities = [];
-    let currentMode = 'ffa';
-    let turnOrder = [];
-    let turnIndex = 0;
-    let matchPhase = 'idle'; // 'idle' | 'player-aim' | 'cpu-think' | 'moving' | 'ended'
-    let killsCount = 0;
-    let isDragging = false;
-    let dragCurrentWorld = new THREE.Vector3();
-    let activePlayerEntity = null;
-    let animFrameId = null;
-
-    function createWoodTexture() {
-        const cv = document.createElement('canvas');
-        cv.width = 512; cv.height = 512;
-        const c = cv.getContext('2d');
-        const g = c.createLinearGradient(0, 0, 512, 512);
-        g.addColorStop(0, '#deb37c');
-        g.addColorStop(0.5, '#c89254');
-        g.addColorStop(1, '#b57b3d');
-        c.fillStyle = g;
-        c.fillRect(0, 0, 512, 512);
-        c.strokeStyle = 'rgba(92, 58, 27, 0.14)';
-        c.lineWidth = 2;
-        for (let y = 0; y < 512; y += 8) {
-            c.beginPath();
-            c.moveTo(0, y);
-            c.bezierCurveTo(170, y + Math.sin(y * 0.05) * 6, 340, y - Math.cos(y * 0.04) * 6, 512, y);
-            c.stroke();
-        }
-        c.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-        c.lineWidth = 8;
-        c.strokeRect(8, 8, 496, 496);
-        const tex = new THREE.CanvasTexture(cv);
-        tex.anisotropy = 4;
-        return tex;
-    }
-
-    function createCoverTexture(patternId) {
-        const cv = document.createElement('canvas');
-        cv.width = 128; cv.height = 64;
-        const c = cv.getContext('2d');
-        drawCoverPattern(c, patternId, 0, 0, 128, 64);
-        const tex = new THREE.CanvasTexture(cv);
-        tex.anisotropy = 4;
-        return tex;
-    }
-
-    function createFloorTexture() {
-        const cv = document.createElement('canvas');
-        cv.width = 256; cv.height = 256;
-        const c = cv.getContext('2d');
-        c.fillStyle = '#3b2c20';
-        c.fillRect(0, 0, 256, 256);
-        c.strokeStyle = 'rgba(0,0,0,0.28)';
-        c.lineWidth = 3;
-        for (let i = 0; i <= 256; i += 64) {
-            c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke();
-            c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 256); c.stroke();
-        }
-        const tex = new THREE.CanvasTexture(cv);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(8, 8);
-        return tex;
-    }
-
-    function initThree() {
-        if (renderer) return;
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color('#231810');
-        scene.fog = new THREE.Fog('#231810', 48, 100);
-
-        const w = threeContainer.clientWidth || 800;
-        const h = threeContainer.clientHeight || 500;
-        camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 160);
-        // 超巨大デスク(36x22)全体が気持ちよく見えるカメラ位置
-        camera.position.set(0, 27.5, 29.5);
-        camera.lookAt(0, -0.5, 0.5);
-
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(w, h);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        threeContainer.appendChild(renderer.domElement);
-
-        const hemi = new THREE.HemisphereLight('#fff8eb', '#5c3a1b', 0.88);
-        scene.add(hemi);
-
-        const dirLight = new THREE.DirectionalLight('#ffffff', 1.15);
-        dirLight.position.set(18, 38, 22);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
-        dirLight.shadow.camera.near = 2;
-        dirLight.shadow.camera.far = 95;
-        const d = 26;
-        dirLight.shadow.camera.left = -d;
-        dirLight.shadow.camera.right = d;
-        dirLight.shadow.camera.top = d;
-        dirLight.shadow.camera.bottom = -d;
-        scene.add(dirLight);
-
-        // 教室の床
-        const floorGeo = new THREE.PlaneGeometry(120, 120);
-        const floorMat = new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.9 });
-        const floor = new THREE.Mesh(floorGeo, floorMat);
-        floor.rotation.x = -Math.PI / 2;
-        floor.position.y = -9.5;
-        floor.receiveShadow = true;
-        scene.add(floor);
-
-        // 超巨大な学校の机 (36 x 22)
-        const woodTex = createWoodTexture();
-        const deskGeo = new THREE.BoxGeometry(DESK_W, DESK_THICK, DESK_D);
-        const deskMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.58, metalness: 0.05 });
-        const deskMesh = new THREE.Mesh(deskGeo, deskMat);
-        deskMesh.position.set(0, -DESK_THICK / 2, 0);
-        deskMesh.receiveShadow = true;
-        deskMesh.castShadow = true;
-        scene.add(deskMesh);
-
-        // 机の太い縁＆金属製の脚
-        const legMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.4, metalness: 0.7 });
-        const legGeo = new THREE.BoxGeometry(0.95, 9.0, 0.95);
-        [
-            [-DESK_W / 2 + 1.8, -5.0, -DESK_D / 2 + 1.8],
-            [DESK_W / 2 - 1.8, -5.0, -DESK_D / 2 + 1.8],
-            [-DESK_W / 2 + 1.8, -5.0, DESK_D / 2 - 1.8],
-            [DESK_W / 2 - 1.8, -5.0, DESK_D / 2 - 1.8]
-        ].forEach(([lx, ly, lz]) => {
-            const leg = new THREE.Mesh(legGeo, legMat);
-            leg.position.set(lx, ly, lz);
-            leg.castShadow = true;
-            scene.add(leg);
-        });
-
-        // 狙う方向を示す3D矢印
-        aimArrowGroup = new THREE.Group();
-        aimArrowGroup.visible = false;
-        const arrowMat = new THREE.MeshBasicMaterial({ color: '#facc15', transparent: true, opacity: 0.92 });
-        aimShaft = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 1), arrowMat);
-        aimShaft.position.set(0, 0.16, 0.5);
-        aimHead = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.35, 4), arrowMat);
-        aimHead.rotation.x = Math.PI / 2;
-        aimHead.position.set(0, 0.16, 1.2);
-        aimArrowGroup.add(aimShaft, aimHead);
-        scene.add(aimArrowGroup);
-
-        raycaster = new THREE.Raycaster();
-        deskPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-
-        const dom = renderer.domElement;
-        dom.addEventListener('pointerdown', onPointerDown);
-        window.addEventListener('pointermove', onPointerMove);
-        window.addEventListener('pointerup', onPointerUp);
-        window.addEventListener('resize', onResize3D);
-
-        if (!animFrameId) loop3D();
-    }
-
-    function onResize3D() {
-        if (!renderer || !camera) return;
-        const w = threeContainer.clientWidth;
-        const h = threeContainer.clientHeight;
-        if (w <= 0 || h <= 0) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-    }
-
-    function createEraserMesh(opts) {
-        const group = new THREE.Group();
-        const col = COLORS.find(c => c.id === opts.colorId) || COLORS[0];
-        const w = opts.w;
-        const h = opts.h;
-        const d = opts.d;
-
-        const bodyMat = opts.colorId === 'gold'
-            ? new THREE.MeshStandardMaterial({ color: '#ffd700', metalness: 0.9, roughness: 0.18, emissive: '#553a00', emissiveIntensity: 0.25 })
-            : new THREE.MeshStandardMaterial({ color: col.hex, roughness: 0.72, metalness: 0.05 });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bodyMat);
-        body.castShadow = true;
-        body.receiveShadow = true;
-        group.add(body);
-
-        const sleeveW = w * 0.62;
-        const sleeveMat = new THREE.MeshStandardMaterial({
-            map: createCoverTexture(opts.patternId),
-            roughness: 0.45,
-            metalness: 0.08
-        });
-        const sleeve = new THREE.Mesh(new THREE.BoxGeometry(sleeveW, h + 0.06, d + 0.08), sleeveMat);
-        sleeve.position.x = -w * 0.19;
-        sleeve.castShadow = true;
-        sleeve.receiveShadow = true;
-        group.add(sleeve);
-
-        const ringColor = opts.isPlayer ? '#facc15' : opts.isBoss ? '#c084fc' : (opts.team === 'blue' ? '#38bdf8' : opts.team === 'red' ? '#f87171' : '#94a3b8');
-        const ring = new THREE.Mesh(
-            new THREE.RingGeometry(Math.max(w, d) * 0.56, Math.max(w, d) * 0.66, 28),
-            new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: opts.isPlayer ? 0.95 : 0.6 })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.y = -h / 2 + 0.04;
-        group.add(ring);
-
-        return group;
-    }
-
-    function clearEntities() {
-        entities.forEach(e => {
-            if (e.mesh && scene) scene.remove(e.mesh);
-        });
-        entities = [];
-    }
-
-    function makeEraserEntity(opts) {
-        const w = opts.w || 2.3;
-        const h = opts.h || 0.8;
-        const d = opts.d || 1.38;
-        const mesh = createEraserMesh({
-            w, h, d,
-            colorId: opts.colorId,
-            patternId: opts.patternId,
-            isPlayer: opts.isPlayer,
-            isBoss: opts.isBoss,
-            team: opts.team
-        });
-        mesh.position.set(opts.x, h / 2, opts.z);
-        mesh.rotation.y = opts.angle || 0;
-        scene.add(mesh);
-
-        return {
-            id: opts.id,
-            name: opts.name,
-            team: opts.team,
-            isPlayer: !!opts.isPlayer,
-            isBoss: !!opts.isBoss,
-            colorId: opts.colorId,
-            patternId: opts.patternId,
-            x: opts.x,
-            y: h / 2,
-            z: opts.z,
-            vx: 0,
-            vy: 0,
-            vz: 0,
-            w, h, d,
-            r: Math.max(w, d) * 0.48,
-            angle: opts.angle || 0,
-            vAngle: 0,
-            tiltX: 0,
-            tiltZ: 0,
-            spinStat: opts.spinStat || 3,
-            slipStat: opts.slipStat || 3,
-            weightStat: opts.weightStat || 3,
-            alive: true,
-            falling: false,
-            killCounted: false,      // 二重カウント防止フラグ
-            lastAttackerId: null,    // 最後に当てた相手IDを厳密に保持
-            mesh
-        };
-    }
-
-    function startMatch(mode) {
-        ensureAudio();
-        currentMode = mode;
-        killsCount = 0;
-        document.getElementById('result-overlay').classList.add('hidden');
-        showScreen('game');
-        initThree();
-        onResize3D();
-        clearEntities();
-
-        const modeLabel = mode === 'ffa' ? '個人戦 (8人)' : mode === 'team' ? 'チーム戦 (3対3)' : 'ボス戦 (5人 vs 巨体)';
-        document.getElementById('hud-mode').textContent = modeLabel;
-
-        const randColor = () => COLORS[Math.floor(Math.random() * (COLORS.length - 1))].id;
-        const randPat = () => PATTERNS[Math.floor(Math.random() * PATTERNS.length)].id;
-
-        if (mode === 'ffa') {
-            for (let i = 0; i < 8; i++) {
-                const ang = (Math.PI * 2 * i) / 8 + Math.PI / 2;
-                const x = Math.cos(ang) * 12.2;
-                const z = Math.sin(ang) * 7.2;
-                const isP = i === 0;
-                entities.push(makeEraserEntity({
-                    id: isP ? 'player' : `cpu_${i}`,
-                    name: isP ? 'あなた' : `CPU${i}`,
-                    team: isP ? 'player' : `solo_${i}`,
-                    isPlayer: isP,
-                    x, z,
-                    angle: Math.atan2(-x, -z) - Math.PI / 2,
-                    colorId: isP ? save.equippedColor : randColor(),
-                    patternId: isP ? save.equippedPattern : randPat(),
-                    spinStat: isP ? save.stats.spin : 2 + Math.floor(Math.random() * 4),
-                    slipStat: isP ? save.stats.slip : 2 + Math.floor(Math.random() * 4),
-                    weightStat: isP ? save.stats.weight : 2 + Math.floor(Math.random() * 4)
-                }));
-            }
-        } else if (mode === 'team') {
-            [-6.0, 0, 6.0].forEach((z, idx) => {
-                const isP = idx === 1;
-                entities.push(makeEraserEntity({
-                    id: isP ? 'player' : `ally_${idx}`,
-                    name: isP ? 'あなた' : `味方${idx + 1}`,
-                    team: 'blue',
-                    isPlayer: isP,
-                    x: -12.5, z,
-                    angle: 0,
-                    colorId: isP ? save.equippedColor : 'blue',
-                    patternId: isP ? save.equippedPattern : randPat(),
-                    spinStat: isP ? save.stats.spin : 4,
-                    slipStat: isP ? save.stats.slip : 3,
-                    weightStat: isP ? save.stats.weight : 3
-                }));
-            });
-            [-6.0, 0, 6.0].forEach((z, idx) => {
-                entities.push(makeEraserEntity({
-                    id: `enemy_${idx}`,
-                    name: `敵${idx + 1}`,
-                    team: 'red',
-                    x: 12.5, z,
-                    angle: Math.PI,
-                    colorId: 'red',
-                    patternId: randPat(),
-                    spinStat: 3 + Math.floor(Math.random() * 3),
-                    slipStat: 3 + Math.floor(Math.random() * 2),
-                    weightStat: 3 + Math.floor(Math.random() * 2)
-                }));
-            });
-        } else if (mode === 'boss') {
-            entities.push(makeEraserEntity({
-                id: 'boss',
-                name: '巨大ボス',
-                team: 'boss',
-                isBoss: true,
-                x: 7.5, z: 0,
-                w: 5.4, h: 1.85, d: 3.3,
-                angle: Math.PI,
-                colorId: 'black',
-                patternId: 'flame',
-                spinStat: 5,
-                slipStat: 3,
-                weightStat: 14
-            }));
-            [-7.2, -3.6, 0, 3.6, 7.2].forEach((z, idx) => {
-                const isP = idx === 2;
-                entities.push(makeEraserEntity({
-                    id: isP ? 'player' : `ally_${idx}`,
-                    name: isP ? 'あなた' : `味方${idx + 1}`,
-                    team: 'blue',
-                    isPlayer: isP,
-                    x: -12.5, z,
-                    angle: 0,
-                    colorId: isP ? save.equippedColor : 'green',
-                    patternId: isP ? save.equippedPattern : randPat(),
-                    spinStat: isP ? save.stats.spin : 4,
-                    slipStat: isP ? save.stats.slip : 4,
-                    weightStat: isP ? save.stats.weight : 4
-                }));
-            });
-        }
-
-        turnOrder = entities.map(e => e.id);
-        turnIndex = 0;
-        const pIdx = turnOrder.indexOf('player');
-        if (pIdx > 0) {
-            turnOrder.splice(pIdx, 1);
-            turnOrder.unshift('player');
-        }
-        updateMatchHUD();
-        nextTurn(true);
-    }
-
-    function updateMatchHUD() {
-        const aliveList = entities.filter(e => e.alive && !e.falling);
-        document.getElementById('hud-alive').textContent = `残り: ${aliveList.length}`;
-        document.getElementById('hud-kills').textContent = `撃破: ${killsCount}`;
-    }
-
-    function checkMatchEnd() {
-        const alive = entities.filter(e => e.alive && !e.falling);
-        if (currentMode === 'ffa') {
-            if (alive.length <= 1) {
-                const won = alive.length === 1 && alive[0].isPlayer;
-                finishMatch(won);
-                return true;
-            }
-            if (!alive.some(e => e.isPlayer)) {
-                finishMatch(false);
-                return true;
-            }
-        } else if (currentMode === 'team') {
-            if (!alive.some(e => e.team === 'red')) { finishMatch(true); return true; }
-            if (!alive.some(e => e.team === 'blue')) { finishMatch(false); return true; }
-        } else if (currentMode === 'boss') {
-            if (!alive.some(e => e.isBoss)) { finishMatch(true); return true; }
-            if (!alive.some(e => e.team === 'blue')) { finishMatch(false); return true; }
-        }
-        return false;
-    }
-
-    function finishMatch(isWin) {
-        matchPhase = 'ended';
-        aimArrowGroup.visible = false;
-        const winBonus = isWin ? 100 : 0;
-        const killBonus = killsCount * 10;
-        const totalGain = winBonus + killBonus;
-        save.coins += totalGain;
-        persistSave();
-
-        if (isWin) playSound('rare');
-        else playSound('fall');
-
-        document.getElementById('res-emoji').textContent = isWin ? '🏆' : '😢';
-        document.getElementById('res-title').textContent = isWin ? '勝利！' : '敗北…';
-        document.getElementById('res-title').className = `text-3xl font-black mb-3 ${isWin ? 'text-rose-600' : 'text-stone-600'}`;
-        document.getElementById('res-win-bonus').textContent = `+${winBonus}コイン`;
-        document.getElementById('res-kills').textContent = killsCount;
-        document.getElementById('res-kill-bonus').textContent = `+${killBonus}コイン`;
-        document.getElementById('res-total-coins').textContent = `+${totalGain}コイン`;
-        document.getElementById('result-overlay').classList.remove('hidden');
-        refreshAllCoins();
-    }
-
-    function nextTurn(initial = false) {
-        if (checkMatchEnd()) return;
-        let safety = 0;
-        let actor = null;
-        while (safety < turnOrder.length + 2) {
-            if (!initial) turnIndex = (turnIndex + 1) % turnOrder.length;
-            initial = false;
-            const id = turnOrder[turnIndex];
-            const found = entities.find(e => e.id === id && e.alive && !e.falling);
-            if (found) { actor = found; break; }
-            safety++;
-        }
-        if (!actor) return;
-
-        const turnEl = document.getElementById('hud-turn');
-        if (actor.isPlayer) {
-            matchPhase = 'player-aim';
-            activePlayerEntity = actor;
-            turnEl.textContent = 'あなたのターン！';
-            turnEl.className = 'bg-sky-600 px-3 py-0.5 rounded-full text-white animate-pulse';
-            document.getElementById('aim-hint-text').textContent = 'ドラッグして方向と威力を決めよう！';
-            document.getElementById('power-bar-fill').style.width = '0%';
-            document.getElementById('power-pct').textContent = '0%';
-        } else {
-            matchPhase = 'cpu-think';
-            activePlayerEntity = null;
-            turnEl.textContent = `${actor.name} のターン`;
-            turnEl.className = 'bg-stone-700 px-3 py-0.5 rounded-full text-amber-100';
-            document.getElementById('aim-hint-text').textContent = `${actor.name} が狙っています…`;
-            setTimeout(() => {
-                if (matchPhase !== 'cpu-think') return;
-                executeCpuShot(actor);
-            }, 560);
-        }
-    }
-
-    function executeCpuShot(cpu) {
-        const targets = entities.filter(e => {
-            if (!e.alive || e.falling || e.id === cpu.id) return false;
-            if (currentMode === 'ffa') return true;
-            return e.team !== cpu.team;
-        });
-        if (targets.length === 0) {
-            nextTurn();
-            return;
-        }
-        let target = targets[0];
-        let bestDist = Infinity;
-        targets.forEach(t => {
-            const dist = Math.hypot(t.x - cpu.x, t.z - cpu.z);
-            if (dist < bestDist) { bestDist = dist; target = t; }
-        });
-
-        const baseAngle = Math.atan2(target.z - cpu.z, target.x - cpu.x);
-        const spread = (Math.random() - 0.5) * (cpu.isBoss ? 0.14 : 0.2);
-        const power = cpu.isBoss ? 0.72 + Math.random() * 0.28 : 0.58 + Math.random() * 0.36;
-        fireEraser(cpu, Math.cos(baseAngle + spread), Math.sin(baseAngle + spread), power);
-    }
-
-    function fireEraser(ent, dirX, dirZ, powerRatio) {
-        const fingerMult = ent.isPlayer ? getFingerMultiplier() : (ent.isBoss ? 1.35 : 1.0);
-        const speed = (0.18 + powerRatio * 0.65) * fingerMult;
-        ent.vx = dirX * speed;
-        ent.vz = dirZ * speed;
-        ent.vAngle = (Math.random() - 0.5) * 0.08 * (1 + ent.spinStat * 0.14);
-        ent.angle = Math.atan2(-dirZ, dirX);
-        playSound('flick', powerRatio);
-        matchPhase = 'moving';
-        aimArrowGroup.visible = false;
-    }
-
-    function getWorldPointOnDesk(clientX, clientY) {
-        if (!renderer || !camera) return null;
-        const rect = renderer.domElement.getBoundingClientRect();
-        const ndc = new THREE.Vector2(
-            ((clientX - rect.left) / rect.width) * 2 - 1,
-            -((clientY - rect.top) / rect.height) * 2 + 1
-        );
-        raycaster.setFromCamera(ndc, camera);
-        const target = new THREE.Vector3();
-        return raycaster.ray.intersectPlane(deskPlane, target);
-    }
-
-    function onPointerDown(e) {
-        if (matchPhase !== 'player-aim' || !activePlayerEntity) return;
-        const pt = getWorldPointOnDesk(e.clientX, e.clientY);
-        if (!pt) return;
-        ensureAudio();
-        isDragging = true;
-        dragCurrentWorld.copy(pt);
-        updateAimVisual();
-    }
-
-    function onPointerMove(e) {
-        if (!isDragging || matchPhase !== 'player-aim' || !activePlayerEntity) return;
-        const pt = getWorldPointOnDesk(e.clientX, e.clientY);
-        if (!pt) return;
-        dragCurrentWorld.copy(pt);
-        updateAimVisual();
-    }
-
-    function updateAimVisual() {
-        if (!activePlayerEntity) return;
-        const dx = activePlayerEntity.x - dragCurrentWorld.x;
-        const dz = activePlayerEntity.z - dragCurrentWorld.z;
-        const dist = Math.hypot(dx, dz);
-        const maxDrag = 10.5;
-        const ratio = Math.min(1, dist / maxDrag);
-        document.getElementById('power-bar-fill').style.width = `${Math.round(ratio * 100)}%`;
-        document.getElementById('power-pct').textContent = `${Math.round(ratio * 100)}%`;
-
-        if (dist > 0.45) {
-            aimArrowGroup.visible = true;
-            aimArrowGroup.position.set(activePlayerEntity.x, 0.16, activePlayerEntity.z);
-            const len = 1.8 + ratio * 7.2;
-            aimShaft.scale.set(1, 1, len);
-            aimShaft.position.set(0, 0.14, len / 2);
-            aimHead.position.set(0, 0.14, len + 0.45);
-            aimArrowGroup.rotation.y = Math.atan2(dx, dz);
-        } else {
-            aimArrowGroup.visible = false;
-        }
-    }
-
-    function onPointerUp() {
-        if (!isDragging || matchPhase !== 'player-aim' || !activePlayerEntity) return;
-        isDragging = false;
-        aimArrowGroup.visible = false;
-        const dx = activePlayerEntity.x - dragCurrentWorld.x;
-        const dz = activePlayerEntity.z - dragCurrentWorld.z;
-        const dist = Math.hypot(dx, dz);
-        if (dist < 0.45) {
-            document.getElementById('power-bar-fill').style.width = '0%';
-            document.getElementById('power-pct').textContent = '0%';
-            return;
-        }
-        const ratio = Math.min(1, dist / 10.5);
-        fireEraser(activePlayerEntity, dx / dist, dz / dist, ratio);
-    }
-
-    function stepPhysics3D() {
-        let anyMoving = false;
-        const halfW = DESK_W / 2;
-        const halfD = DESK_D / 2;
-
-        // 移動・摩擦・落下処理
-        for (const e of entities) {
-            if (!e.alive) continue;
-
-            if (e.falling) {
-                e.vy -= 0.036;
-                e.x += e.vx;
-                e.y += e.vy;
-                e.z += e.vz;
-                e.tiltX += 0.12;
-                e.tiltZ += 0.09;
-                e.angle += e.vAngle;
-                e.mesh.position.set(e.x, e.y, e.z);
-                e.mesh.rotation.set(e.tiltX, e.angle, e.tiltZ);
-                if (e.y < -15) {
-                    e.alive = false;
-                    scene.remove(e.mesh);
-                } else {
-                    anyMoving = true;
-                }
-                continue;
-            }
-
-            if (Math.abs(e.vAngle) > 0.002) {
-                const curve = e.vAngle * (0.012 + e.spinStat * 0.003);
-                const nx = e.vx - e.vz * curve;
-                const nz = e.vz + e.vx * curve;
-                e.vx = nx; e.vz = nz;
-            }
-
-            e.x += e.vx;
-            e.z += e.vz;
-            e.angle += e.vAngle;
-
-            const friction = Math.min(0.985, 0.946 + e.slipStat * 0.0032);
-            e.vx *= friction;
-            e.vz *= friction;
-            e.vAngle *= 0.955;
-
-            if (Math.hypot(e.vx, e.vz) < 0.004) {
-                e.vx = 0; e.vz = 0; e.vAngle = 0;
-            } else {
-                anyMoving = true;
-            }
-
-            // 机から落下判定＆正確な撃破カウント
-            if (Math.abs(e.x) > halfW || Math.abs(e.z) > halfD) {
-                e.falling = true;
-                e.vy = -0.04;
-                playSound('fall');
-                if (!e.killCounted) {
-                    e.killCounted = true;
-                    if (e.lastAttackerId === 'player' && !e.isPlayer) {
-                        killsCount += 1;
-                        showToast(`💥 ${e.name} を撃破！ (+10コイン)`);
-                    }
-                }
-                updateMatchHUD();
-            }
-
-            e.mesh.position.set(e.x, e.y, e.z);
-            e.mesh.rotation.set(0, e.angle, 0);
-        }
-
-        // 消しゴム同士の衝突判定（lastAttackerId を厳密に更新）
-        for (let i = 0; i < entities.length; i++) {
-            const a = entities[i];
-            if (!a.alive || a.falling) continue;
-            for (let j = i + 1; j < entities.length; j++) {
-                const b = entities[j];
-                if (!b.alive || b.falling) continue;
-                const dx = b.x - a.x;
-                const dz = b.z - a.z;
-                const dist = Math.hypot(dx, dz);
-                const minDist = a.r + b.r;
-                if (dist > 0.001 && dist < minDist) {
-                    const nx = dx / dist;
-                    const nz = dz / dist;
-                    const overlap = minDist - dist;
-                    const mA = a.weightStat;
-                    const mB = b.weightStat;
-                    const totalM = mA + mB;
-
-                    const speedA = Math.hypot(a.vx, a.vz);
-                    const speedB = Math.hypot(b.vx, b.vz);
-
-                    a.x -= nx * overlap * (mB / totalM);
-                    a.z -= nz * overlap * (mB / totalM);
-                    b.x += nx * overlap * (mA / totalM);
-                    b.z += nz * overlap * (mA / totalM);
-
-                    const rvx = b.vx - a.vx;
-                    const rvz = b.vz - a.vz;
-                    const velAlong = rvx * nx + rvz * nz;
-                    if (velAlong < 0) {
-                        const restitution = 0.88;
-                        const imp = -(1 + restitution) * velAlong / (1 / mA + 1 / mB);
-                        a.vx -= (imp / mA) * nx;
-                        a.vz -= (imp / mA) * nz;
-                        b.vx += (imp / mB) * nx;
-                        b.vz += (imp / mB) * nz;
-
-                        // より速くぶつかってきた側を攻撃者として記録
-                        if (speedA > speedB) {
-                            b.lastAttackerId = a.id;
-                        } else if (speedB > speedA) {
-                            a.lastAttackerId = b.id;
-                        } else {
-                            b.lastAttackerId = a.id;
-                            a.lastAttackerId = b.id;
-                        }
-
-                        playSound('hit', Math.min(1, Math.abs(velAlong) * 2.2));
-                    }
-                }
-            }
-        }
-
-        if (matchPhase === 'moving' && !anyMoving) {
-            nextTurn();
-        }
-    }
-
-    function loop3D() {
-        animFrameId = requestAnimationFrame(loop3D);
-        if (screens.game.classList.contains('hidden')) return;
-        if (matchPhase !== 'ended' && matchPhase !== 'idle') {
-            stepPhysics3D();
-        }
-        renderer.render(scene, camera);
-    }
-
-    // =========================================================================
-    // 9. イベント登録＆起動
-    // =========================================================================
-    document.querySelectorAll('[data-goto]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            ensureAudio(); playSound('click');
-            showScreen(btn.dataset.goto);
-        });
-    });
-
-    document.querySelectorAll('[data-start-mode]').forEach(btn => {
-        btn.addEventListener('click', () => startMatch(btn.dataset.startMode));
-    });
-
-    document.getElementById('btn-mute').addEventListener('click', (e) => {
-        ensureAudio();
-        seMuted = !seMuted;
-        e.currentTarget.textContent = seMuted ? '🔇 SE: OFF' : '🔊 SE: ON';
-    });
-
-    document.getElementById('btn-pull-gacha').addEventListener('click', pullGacha);
-    document.getElementById('tab-colors').addEventListener('click', () => {
-        ensureAudio(); playSound('click');
-        activeGachaTab = 'colors'; refreshGachaUI();
-    });
-    document.getElementById('tab-patterns').addEventListener('click', () => {
-        ensureAudio(); playSound('click');
-        activeGachaTab = 'patterns'; refreshGachaUI();
-    });
-
-    document.getElementById('costume-tab-colors').addEventListener('click', () => {
-        ensureAudio(); playSound('click');
-        activeCostumeTab = 'colors'; refreshCostumeUI();
-    });
-    document.getElementById('costume-tab-patterns').addEventListener('click', () => {
-        ensureAudio(); playSound('click');
-        activeCostumeTab = 'patterns'; refreshCostumeUI();
-    });
-
-    document.querySelectorAll('[data-stat-add]').forEach(btn => {
-        btn.addEventListener('click', () => modifyStat(btn.dataset.statAdd, 1));
-    });
-    document.querySelectorAll('[data-stat-sub]').forEach(btn => {
-        btn.addEventListener('click', () => modifyStat(btn.dataset.statSub, -1));
-    });
-
-    document.getElementById('btn-upgrade-stats').addEventListener('click', () => {
-        ensureAudio();
-        if (save.coins < 1000) { showToast('コインが足りません！'); return; }
-        save.coins -= 1000;
-        save.statLevel += 1;
-        playSound('coin');
-        showToast(`ステLv.${save.statLevel} にアップ！ (+5P)`);
-        persistSave();
-        refreshTrainingUI();
-    });
-
-    document.getElementById('btn-upgrade-finger').addEventListener('click', () => {
-        ensureAudio();
-        if (save.coins < 2000) { showToast('コインが足りません！'); return; }
-        save.coins -= 2000;
-        save.fingerLevel += 1;
-        playSound('rare');
-        showToast(`指Lv.${save.fingerLevel} にアップ！弾く威力UP！`);
-        persistSave();
-        refreshTrainingUI();
-    });
-
-    document.getElementById('btn-game-back').addEventListener('click', () => {
-        ensureAudio(); playSound('click');
-        matchPhase = 'idle';
-        showScreen('match-select');
-    });
-
-    document.getElementById('btn-retry').addEventListener('click', () => {
-        startMatch(currentMode);
-    });
-
-    document.getElementById('btn-result-back').addEventListener('click', () => {
-        ensureAudio(); playSound('click');
-        matchPhase = 'idle';
-        showScreen('match-select');
-    });
-
-    // 起動
-    showScreen('menu');
-    animateCostumePreview();
-})();
+    return false;
+  }
+
+  function endGame() {
+    commandsEl.style.display = 'none';
+    restartBtn.style.display = 'block';
+  }
+
+  initGame();
 </script>
 </body>
 </html>
