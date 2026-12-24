@@ -3,170 +3,190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D水見式 念能力診断</title>
+  <title>3D 念能力診断 - 水見式</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-      background: #0d1117;
-      color: #f0f6fc;
       overflow: hidden;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
+      background: #07090e;
+      color: #f0f4f8;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
     }
     #canvas-container {
       position: fixed;
       inset: 0;
       z-index: 1;
     }
-    .ui-overlay {
-      position: relative;
+    #ui-layer {
+      position: fixed;
+      inset: 0;
       z-index: 2;
       pointer-events: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 100%;
-      padding: 20px;
+      padding: 24px;
     }
     .header {
       text-align: center;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
     }
     .header h1 {
-      font-size: 1.5rem;
-      letter-spacing: 0.1em;
-      color: #58a6ff;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      color: #e2e8f0;
     }
     .header p {
       font-size: 0.85rem;
-      color: #8b949e;
+      color: #94a3b8;
       margin-top: 4px;
     }
     .panel {
       pointer-events: auto;
-      background: rgba(22, 27, 34, 0.88);
-      backdrop-filter: blur(8px);
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 16px;
-      max-width: 440px;
+      max-width: 520px;
       width: 100%;
       margin: 0 auto;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      background: rgba(12, 17, 29, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-    .input-group {
-      display: flex;
-      gap: 8px;
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      position: absolute;
     }
-    input[type="text"] {
-      flex: 1;
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid #30363d;
-      background: #0d1117;
-      color: #fff;
-      font-size: 1rem;
-      outline: none;
-    }
-    input[type="text"]:focus {
-      border-color: #58a6ff;
-    }
-    button {
-      padding: 10px 18px;
-      border-radius: 8px;
-      border: none;
-      background: #238636;
-      color: #fff;
+    .progress {
+      font-size: 0.75rem;
+      color: #38bdf8;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
       font-weight: bold;
-      font-size: 0.95rem;
+    }
+    .question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+    button.opt-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      text-align: left;
       cursor: pointer;
-      transition: background 0.2s;
-      white-space: nowrap;
+      transition: all 0.2s ease;
     }
-    button:hover {
-      background: #2ea043;
+    button.opt-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      transform: translateX(4px);
     }
-    #result-box {
-      margin-top: 14px;
-      display: none;
-      border-top: 1px solid #30363d;
-      padding-top: 12px;
-      animation: fadeIn 0.4s ease;
-    }
-    .badge {
+    .btn-primary {
       display: inline-block;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+    }
+    .result-badge {
+      display: inline-block;
+      font-size: 0.78rem;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      margin-bottom: 6px;
-      background: #1f6feb;
-      color: #fff;
+      margin-bottom: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
     }
     .result-title {
-      font-size: 1.2rem;
-      font-weight: bold;
+      font-size: 1.65rem;
+      font-weight: 800;
       margin-bottom: 6px;
     }
-    .result-desc {
+    .result-effect {
       font-size: 0.88rem;
-      line-height: 1.5;
-      color: #c9d1d9;
-      margin-bottom: 8px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      padding-left: 10px;
+      border-left: 3px solid #38bdf8;
     }
-    .ability-box {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.85rem;
+    .result-desc {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      line-height: 1.6;
     }
-    .ability-box strong {
-      color: #79c0ff;
-      display: block;
-      margin-bottom: 4px;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .center-text { text-align: center; }
+    .hint {
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
 
-  <div class="ui-overlay">
+  <div id="ui-layer">
     <div class="header">
-      <h1>水見式 念能力診断 3D</h1>
-      <p>名前を入力してグラスにオーラを込めよう（ドラッグで視点回転）</p>
+      <h1>水見式 3D 念能力診断</h1>
+      <p>ドラッグで視点を回転・スクロールでズーム</p>
     </div>
 
-    <div class="panel">
-      <div class="input-group">
-        <input type="text" id="name-input" placeholder="名前を入力（例：ゴン）" maxlength="20" />
-        <button id="diagnose-btn">練（レン）！</button>
-      </div>
+    <!-- スタート画面 -->
+    <div id="start-panel" class="panel center-text">
+      <div class="question">グラスに手をかざし、練（レン）を発動するイメージで<br>6つの質問に直感で答えてください。</div>
+      <button class="btn-primary" id="start-btn">診断をはじめる</button>
+    </div>
 
-      <div id="result-box">
-        <span class="badge" id="nen-type-badge">系統</span>
-        <div class="result-title" id="nen-phenomenon">水見式の変化</div>
-        <p class="result-desc" id="nen-desc"></p>
-        <div class="ability-box">
-          <strong id="ability-name">発（必殺技）：</strong>
-          <span id="ability-detail"></span>
-        </div>
+    <!-- 質問画面 -->
+    <div id="quiz-panel" class="panel hidden">
+      <div class="progress" id="progress-text">Q1 / 6</div>
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options-container"></div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="result-panel" class="panel hidden">
+      <span class="result-badge" id="result-badge">水見式の結果</span>
+      <div class="result-title" id="result-title"></div>
+      <div class="result-effect" id="result-effect"></div>
+      <div class="result-desc" id="result-desc"></div>
+      <div class="center-text">
+        <button class="btn-primary" id="retry-btn">もう一度診断する</button>
       </div>
     </div>
   </div>
 
-  <!-- Three.js & OrbitControls (CDN) -->
+  <!-- Three.js & OrbitControls (ESM) -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       }
     }
   </script>
@@ -175,345 +195,54 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // --- 念系統データ ---
-    const NEN_TYPES = [
-      {
-        type: '強化系',
-        color: '#2ea043',
-        phenomenon: '水の量が溢れ出した！',
-        desc: '単純で一途な性格。物や肉体の働き・強さを極限まで高める王道の能力者。',
-        waterColor: 0x38bdf8,
-        auraColor: 0x4ade80,
-        skills: [
-          '【超硬拳（フルインパクト）】拳に全オーラを集中させ、あらゆる装甲を粉砕する一撃。',
-          '【自己再生（リペア・ボディ）】自然治癒力を極限まで高め、戦闘中の傷を即座に塞ぐ。',
-          '【剛脚烈風（ソニックステップ）】脚力を強化し、音速の踏み込みから竜巻を発生させる。'
-        ]
+    // -----------------------------------------
+    // 1. 念能力データ & 質問
+    // -----------------------------------------
+    const NEN_TYPES = {
+      enhancer: {
+        name: '強化系（きょうかけい）',
+        badge: 'ENHANCER',
+        color: 0x38bdf8,
+        cssColor: '#38bdf8',
+        effect: '水見式の変化：水の量が増え、グラスから溢れ出す',
+        desc: '単純で一途な性格。迷いが少なく、まっすぐ目標に向かって突き進むタイプです。圧倒的なパワーと回復力、基礎能力の高さが強み。'
       },
-      {
-        type: '変化系',
-        color: '#a371f7',
-        phenomenon: '水の色と味が変化した！',
-        desc: '気まぐれで嘘つきな一面を持つ。オーラの性質そのものを別の物質やエネルギーに変える。',
-        waterColor: 0xc084fc,
-        auraColor: 0xd8b4fe,
-        skills: [
-          '【紫電の鎖（プラズマ・ウェブ）】オーラに高圧電流と磁力の性質を与え、周囲の敵を拘束・感電させる。',
-          '【絶対零度（フロスト・ミスト）】オーラを極低温の霧に変化させ、触れた空間ごと凍結させる。',
-          '【粘着弾性体（スライム・コート）】全身のオーラを衝撃吸収ジェルに変え、物理攻撃を無効化する。'
-        ]
+      transmuter: {
+        name: '変化系（へんかけい）',
+        badge: 'TRANSMUTER',
+        color: 0xc084fc,
+        cssColor: '#c084fc',
+        effect: '水見式の変化：水の質（味・性質）が変わり、淡い紫の光を帯びる',
+        desc: '気まぐれでマイペース、少し嘘つきな一面も。自分の本音をあまり見せず、ひらめきと柔軟な発想で相手を翻弄するタイプです。'
       },
-      {
-        type: '放出系',
-        color: '#388bfd',
-        phenomenon: '水面が激しく波打ち発光した！',
-        desc: '大雑把で短気だが情に厚い。オーラを体から切り離して飛ばし、遠距離でも威力を維持できる。',
-        waterColor: 0x60a5fa,
-        auraColor: 0x93c5fd,
-        skills: [
-          '【念弾連射（オーラ・ガトリング）】指先から高密度のオーラ弾を秒間20発射出する。',
-          '【空間転移門（ワープ・ゲート）】マーキングした場所へ瞬時にオーラや物体を飛ばす。',
-          '【追尾光球（ホーミング・オーブ）】ターゲットのオーラを記憶し、命中するまで追跡する光弾を放つ。'
-        ]
+      emitter: {
+        name: '放出系（ほうしゅつけい）',
+        badge: 'EMITTER',
+        color: 0xfb923c,
+        cssColor: '#fb923c',
+        effect: '水見式の変化：水の色が鮮やかに変わり、エネルギーの波紋を放つ',
+        desc: '短気で大雑把、でも情に厚く切り替えが早い性格。離れた場所へエネルギーを飛ばすように、行動力と瞬発力が抜群です。'
       },
-      {
-        type: '操作系',
-        color: '#8b949e',
-        phenomenon: '水面の葉が激しく動き回った！',
-        desc: '理屈屋でマイペース。愛用の道具や周囲の物体、あるいは生物にオーラを流し込んで自在に操る。',
-        waterColor: 0x38bdf8,
-        auraColor: 0x94a3b8,
-        skills: [
-          '【千本針の舞（ニードル・ダンサー）】無数の金属針にオーラを込め、意思のままに全方位から襲わせる。',
-          '【重力支配（グラビティ・オーダー）】触れた物体の重さだけを自由に増減させて操る。',
-          '【影縫い人形（シャドウ・パペット）】相手の影に針を刺すことで、数秒間だけ動きを完全に制御する。'
-        ]
+      conjurer: {
+        name: '具現化系（ぐげんかけい）',
+        badge: 'CONJURER',
+        color: 0x94a3b8,
+        cssColor: '#cbd5e1',
+        effect: '水見式の変化：水の中に結晶のような不純物が具現化する',
+        desc: '神経質で慎重派、物事を論理的かつ細かく観察するタイプ。リスクをしっかり計算し、ルールや条件を活かして戦うのが得意です。'
       },
-      {
-        type: '具現化系',
-        color: '#d29922',
-        phenomenon: '水の中に不純物（結晶）が現れた！',
-        desc: '神経質で用心深い完璧主義者。イメージした武器や特殊なルールを持つアイテムを物質化する。',
-        waterColor: 0x7dd3fc,
-        auraColor: 0xfacc15,
-        skills: [
-          '【審判の天秤（ジャッジ・スケール）】条件を満たすと相手の能力を1つだけ封印する特殊な天秤を具現化する。',
-          '【次元収納庫（ポケット・ルーム）】誰にも侵入できない異空間の部屋へ続く扉を壁に具現化する。',
-          '【魔剣・絶影（ファントム・ブレード）】斬った相手のオーラを吸収して切れ味が増す黒刀を具現化する。'
-        ]
+      manipulator: {
+        name: '操作系（そうさけい）',
+        badge: 'MANIPULATOR',
+        color: 0x4ade80,
+        cssColor: '#4ade80',
+        effect: '水見式の変化：水面の葉っぱが独りでに激しく動き回る',
+        desc: '理屈屋で自分のペースを崩さない性格。大切なものや仲間を守ろうとする意識が強く、状況全体をコントロールすることを好みます。'
       },
-      {
-        type: '特質系',
-        color: '#f85149',
-        phenomenon: '水が蒸発し、葉が黄金に輝いた！',
-        desc: '個人主義でカリスマ性を持つ。他の5系統には分類できない唯一無二の特殊能力を発揮する。',
-        waterColor: 0xfbbf24,
-        auraColor: 0xf87171,
-        skills: [
-          '【因果逆転（リバース・クロック）】直前3秒間に起きた出来事とダメージだけを巻き戻す。',
-          '【能力略奪の書（スキル・アーカイブ）】条件をクリアした相手の念能力をコピーして使用する。',
-          '【未来視の瞳（クロノ・アイ）】相手の1秒後の行動がオーラの残像として視える。'
-        ]
-      }
-    ];
-
-    // --- Three.js 初期設定 ---
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0d1117, 0.04);
-
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 3.2, 6.5);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 1.2, 0);
-    controls.minDistance = 3;
-    controls.maxDistance = 12;
-
-    // ライティング
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    dirLight.position.set(4, 8, 5);
-    scene.add(dirLight);
-
-    const auraLight = new THREE.PointLight(0x38bdf8, 0, 8);
-    auraLight.position.set(0, 1.5, 0);
-    scene.add(auraLight);
-
-    // テーブル（台座）
-    const tableGeo = new THREE.CylinderGeometry(3.2, 3.5, 0.3, 48);
-    const tableMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.6, metalness: 0.2 });
-    const table = new THREE.Mesh(tableGeo, tableMat);
-    table.position.y = -0.15;
-    scene.add(table);
-
-    // グラス本体（透明円柱）
-    const glassRadius = 1.0;
-    const glassHeight = 2.4;
-    const glassGeo = new THREE.CylinderGeometry(glassRadius, glassRadius * 0.85, glassHeight, 32, 1, true);
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.28,
-      roughness: 0.1,
-      metalness: 0.05,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    });
-    const glass = new THREE.Mesh(glassGeo, glassMat);
-    glass.position.y = glassHeight / 2;
-    scene.add(glass);
-
-    // グラスの底
-    const bottomGeo = new THREE.CylinderGeometry(glassRadius * 0.85, glassRadius * 0.85, 0.12, 32);
-    const bottomMesh = new THREE.Mesh(bottomGeo, glassMat);
-    bottomMesh.position.y = 0.06;
-    scene.add(bottomMesh);
-
-    // 水オブジェクト
-    const baseWaterHeight = 1.6;
-    const waterGeo = new THREE.CylinderGeometry(glassRadius * 0.94, glassRadius * 0.82, baseWaterHeight, 32);
-    waterGeo.translate(0, baseWaterHeight / 2, 0); // 底面基準でスケールできるようにする
-    const waterMat = new THREE.MeshPhysicalMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.72,
-      roughness: 0.15,
-      metalness: 0.1
-    });
-    const water = new THREE.Mesh(waterGeo, waterMat);
-    water.position.y = 0.12;
-    scene.add(water);
-
-    // 水面に浮かぶ葉っぱ
-    const leafShape = new THREE.Shape();
-    leafShape.moveTo(0, -0.35);
-    leafShape.quadraticCurveTo(0.25, 0, 0, 0.35);
-    leafShape.quadraticCurveTo(-0.25, 0, 0, -0.35);
-    const leafGeo = new THREE.ShapeGeometry(leafShape);
-    leafGeo.rotateX(-Math.PI / 2);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, side: THREE.DoubleSide, roughness: 0.5 });
-コードは注意してご使用ください。
-const leaf = new THREE.Mesh(leafGeo, leafMat);
-leaf.position.set(0, 0.12 + baseWaterHeight + 0.01, 0);
-scene.add(leaf);
-// 具現化系用の不純物（結晶）グループ
-const crystals = new THREE.Group();
-const crystalGeo = new THREE.OctahedronGeometry(0.14, 0);
-const crystalMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xca8a04, roughness: 0.2 });
-for (let i = 0; i < 8; i++) {
-const c = new THREE.Mesh(crystalGeo, crystalMat);
-c.position.set((Math.random() - 0.5) * 1.1, 0.3 + Math.random() * 1.1, (Math.random() - 0.5) * 1.1);
-crystals.add(c);
-}
-crystals.visible = false;
-scene.add(crystals);
-// 溢れる水・オーラパーティクル
-const particleCount = 120;
-const particleGeo = new THREE.BufferGeometry();
-const particlePositions = new Float32Array(particleCount * 3);
-const particleVelocities = [];
-for (let i = 0; i < particleCount; i++) {
-particlePositions[i * 3] = 0;
-particlePositions[i * 3 + 1] = -10;
-particlePositions[i * 3 + 2] = 0;
-particleVelocities.push({ vx: 0, vy: 0, vz: 0, active: false });
-}
-particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-const particleMat = new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.09, transparent: true, opacity: 0.85 });
-const particles = new THREE.Points(particleGeo, particleMat);
-scene.add(particles);
-// --- 診断ロジック & アニメーション状態 ---
-let currentType = null;
-let effectTimer = 0;
-let targetWaterScaleY = 1.0;
-function hashName(name) {
-let hash = 0;
-for (let i = 0; i < name.length; i++) {
-hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-}
-return hash;
-}
-function spawnParticle(isOverflow) {
-const pos = particleGeo.attributes.position.array;
-for (let i = 0; i < particleCount; i++) {
-if (!particleVelocities[i].active) {
-const angle = Math.random() * Math.PI * 2;
-if (isOverflow) {
-// グラスの縁から水が溢れる
-pos[i * 3] = Math.cos(angle) * glassRadius;
-pos[i * 3 + 1] = glassHeight;
-pos[i * 3 + 2] = Math.sin(angle) * glassRadius;
-particleVelocities[i] = {
-vx: Math.cos(angle) * (0.015 + Math.random() * 0.015),
-vy: -0.02 - Math.random() * 0.02,
-vz: Math.sin(angle) * (0.015 + Math.random() * 0.015),
-active: true
-};
-} else {
-// オーラが立ち昇る
-const r = Math.random() * 1.4;
-pos[i * 3] = Math.cos(angle) * r;
-pos[i * 3 + 1] = 0.1;
-pos[i * 3 + 2] = Math.sin(angle) * r;
-particleVelocities[i] = {
-vx: (Math.random() - 0.5) * 0.01,
-vy: 0.025 + Math.random() * 0.03,
-vz: (Math.random() - 0.5) * 0.01,
-active: true
-};
-}
-break;
-}
-}
-}
-function runDiagnosis() {
-const rawName = document.getElementById('name-input').value.trim();
-if (!rawName) return;
-const hash = hashName(rawName);
-const data = NEN_TYPES[hash % NEN_TYPES.length];
-const skill = data.skills[hash % data.skills.length];
-currentType = data.type;
-effectTimer = 0;
-// リセット
-targetWaterScaleY = 1.0;
-water.scale.set(1, 1, 1);
-waterMat.color.setHex(data.waterColor);
-leafMat.color.setHex(0x22c55e);
-leaf.position.set(0, 0.12 + baseWaterHeight + 0.01, 0);
-leaf.rotation.set(0, 0, 0);
-crystals.visible = false;
-auraLight.color.setHex(data.auraColor);
-auraLight.intensity = 3.5;
-particleMat.color.setHex(data.auraColor);
-// 系統別の3D変化設定
-if (data.type === '強化系') {
-targetWaterScaleY = 1.42; // グラス縁まで増えて溢れる
-particleMat.color.setHex(0x7dd3fc);
-} else if (data.type === '具現化系') {
-crystals.visible = true;
-} else if (data.type === '特質系') {
-targetWaterScaleY = 0.55; // 水が蒸発して減る
-leafMat.color.setHex(0xfacc15); // 葉が黄金に輝く
-}
-// UI更新
-const badge = document.getElementById('nen-type-badge');
-badge.textContent = ${rawName} の系統：【${data.type}】;
-badge.style.background = data.color;
-document.getElementById('nen-phenomenon').textContent = data.phenomenon;
-document.getElementById('nen-desc').textContent = data.desc;
-document.getElementById('ability-name').textContent = 発（オリジナル能力）：;
-document.getElementById('ability-detail').textContent = skill;
-const resultBox = document.getElementById('result-box');
-resultBox.style.display = 'none';
-void resultBox.offsetWidth; // リフローでアニメーション再発火
-resultBox.style.display = 'block';
-}
-document.getElementById('diagnose-btn').addEventListener('click', runDiagnosis);
-document.getElementById('name-input').addEventListener('keydown', (e) => {
-if (e.key === 'Enter') runDiagnosis();
-});
-// --- メインループ ---
-const clock = new THREE.Clock();
-function animate() {
-requestAnimationFrame(animate);
-const dt = clock.getDelta();
-effectTimer += dt;
-// 水位のスムーズ変化
-water.scale.y += (targetWaterScaleY - water.scale.y) * 0.06;
-const currentWaterTop = 0.12 + baseWaterHeight * water.scale.y;
-// 葉っぱの基本浮遊
-leaf.position.y = currentWaterTop + 0.01 + Math.sin(effectTimer * 3) * 0.015;
-// 系統ごとの固有アニメーション
-if (currentType === '強化系') {
-if (water.scale.y > 1.35 && Math.random() < 0.7) {
-spawnParticle(true);
-}
-} else if (currentType === '操作系') {
-leaf.position.x = Math.cos(effectTimer * 5) * 0.45;
-leaf.position.z = Math.sin(effectTimer * 5) * 0.45;
-leaf.rotation.y += 0.15;
-} else if (currentType === '放出系') {
-leaf.position.y += Math.sin(effectTimer * 18) * 0.04;
-if (Math.random() < 0.4) spawnParticle(false);
-} else if (currentType === '変化系') {
-if (Math.random() < 0.35) spawnParticle(false);
-} else if (currentType === '具現化系') {
-crystals.rotation.y += 0.02;
-} else if (currentType === '特質系') {
-leaf.rotation.y += 0.05;
-if (Math.random() < 0.5) spawnParticle(false);
-}
-// パーティクル更新
-const pos = particleGeo.attributes.position.array;
-for (let i = 0; i < particleCount; i++) {
-const v = particleVelocities[i];
-if (v.active) {
-pos[i * 3] += v.vx;
-pos[i * 3 + 1] += v.vy;
-pos[i * 3 + 2] += v.vz;
-if (pos[i * 3 + 1] < 0 || pos[i * 3 + 1] > 3.5) {
-v.active = false;
-pos[i * 3 + 1] = -10;
-}
-}
-}
-particleGeo.attributes.position.needsUpdate = true;
-controls.update();
-renderer.render(scene, camera);
-}
-window.addEventListener('resize', () => {
-camera.aspect = window.innerWidth / window.innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(window.innerWidth, window.innerHeight);
-});
-animate();
-
+      specialist: {
+        name: '特質系（とくしつけい）',
+        badge: 'SPECIALIST',
+        color: 0xfacc15,
+        cssColor: '#facc15',
+        effect: '水見式の変化：葉っぱが砕け散り、金色の光の粒子が立ち昇る',
+        desc: '個人主義者でカリスマ性があり、周囲を惹きつける不思議な魅力の持ち主。既存の
